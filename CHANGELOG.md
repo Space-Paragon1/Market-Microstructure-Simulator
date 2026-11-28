@@ -8,6 +8,7 @@
 - `LimitOrderBook.reduce(order_id, qty)` (cancel-by-size, keeps priority) and `Action.reduce`. Covered by the model-based differential test.
 - `Strategy.same_time_timers`: lets a strategy schedule a timer at the current time (used by the replay to apply one message per wake-up).
 - `examples/replay_lobster.py`.
+- **Reinforcement learning** (`microbook.rl.MarketMakingEnv`, optional extra `[rl]`): a Gymnasium environment for market making in the closed-loop market, passing Gymnasium's environment checker. `examples/rl_market_making.py` trains a linear policy with the cross-entropy method; on held-out seeds it matches the hand-written `MarketMaker` rule.
 - Release workflow: tag `vX.Y.Z` to build, check and publish to PyPI (trusted publishing) and create a GitHub release.
 
 ## 0.3.0

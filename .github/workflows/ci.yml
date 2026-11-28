@@ -44,6 +44,7 @@ jobs:
           python examples/compare_market_makers.py --seeds 2 --horizon 2000
           python examples/stylized_facts.py --seeds 2 --horizon 20000
           python examples/replay_lobster.py --synthetic-messages 5000
+          python examples/rl_market_making.py --iterations 1 --population 4 --train-seeds 1 --test-seeds 2
           python benchmarks/bench_book.py -n 20000 --repeat 1
 
   package:

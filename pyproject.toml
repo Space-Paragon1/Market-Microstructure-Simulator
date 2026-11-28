@@ -28,6 +28,7 @@ classifiers = [
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.7"]
+rl = ["gymnasium>=1.0"]
 dev = [
     "pytest>=8",
     "pytest-cov>=5",
@@ -35,6 +36,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.10",
     "matplotlib>=3.7",
+    "gymnasium>=1.0",
 ]
 
 [project.urls]

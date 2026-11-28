@@ -27,6 +27,7 @@ Python with no runtime dependencies.
 ```bash
 pip install microstructure-sim            # the import name is microbook
 pip install "microstructure-sim[plot]"    # plus matplotlib, for the example figures
+pip install "microstructure-sim[rl]"      # plus gymnasium, for the RL environment
 ```
 
 ---
@@ -311,6 +312,46 @@ if none are given.
 
 ---
 
+## Reinforcement learning
+
+`microbook.rl.MarketMakingEnv` is a [Gymnasium](https://gymnasium.farama.org)
+environment (`pip install "microstructure-sim[rl]"`). Every `decision_interval`
+steps the agent picks how many ticks behind the touch to quote on each side.
+Observations are inventory, spread, book imbalance, the last mid move,
+volatility and time left. The reward is the PnL change in ticks, minus an
+optional quadratic inventory penalty. Quote handling is shared with the
+library's market makers (post-only, queue-preserving, inventory limit), so a
+policy trained here is directly comparable to them. The environment works with
+any Gymnasium-compatible library.
+
+```python
+from microbook.rl import MarketMakingEnv
+from microbook.sim import MarketConfig
+
+env = MarketMakingEnv(MarketConfig.realistic(), horizon=5_000, inventory_penalty=2e-5)
+obs, info = env.reset(seed=0)
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
+
+`examples/rl_market_making.py` trains a 7-parameter linear policy with the
+cross-entropy method (numpy only, about a minute) and evaluates it on 32
+held-out seeds:
+
+| Policy | PnL per episode ($) | Mean peak \|inventory\| |
+|---|---:|---:|
+| Random offsets | −5.57 ± 1.11 | 37.5 |
+| Always join the touch | −11.01 ± 1.12 | 43.8 |
+| Hand-written `MarketMaker` rule (shift 2 ticks against inventory) | 1.00 ± 0.07 | 6.2 |
+| **Learned** | **1.10 ± 0.05** | 6.7 |
+
+Starting from "1 tick out, no skew", the learner rediscovers the 2-tick
+inventory shift and adds a strong order-book-imbalance lean and volatility
+widening. Paired by seed, it is ahead of the hand-written rule by 9.8 ± 7.2
+ticks, which is not a significant difference. Quoting without inventory control
+loses money to informed traders.
+
+---
+
 ## Project layout
 
 ```
@@ -319,6 +360,7 @@ src/microbook/
 ├── order.py, types.py    # Order, Side, Fill, ExecutionReport, enums
 ├── stylized.py           # stylized facts: tails, ACFs, order-sign memory, impact
 ├── replay.py             # LOBSTER I/O, historical replay, reconstruction check
+├── rl.py                 # Gymnasium market-making environment (optional extra)
 └── sim/
     ├── simulator.py      # MarketSimulator: event loop, latency, attribution
     ├── strategy.py       # Strategy, Action, TwoSidedQuoter, MarketMaker, TWAPExecutor
@@ -328,7 +370,8 @@ src/microbook/
     ├── portfolio.py      # average-cost PnL with maker/taker fees
     ├── execution_metrics.py, analytics.py, metrics.py
     └── orderflow.py      # open-loop Poisson flow (controlled tests)
-examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts, replay_lobster
+examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts,
+                          # replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
 tests/                    # 146 tests incl. model-based and property-based
 ```
