@@ -24,6 +24,11 @@ Python with no runtime dependencies.
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
 
+```bash
+pip install microstructure-sim            # the import name is microbook
+pip install "microstructure-sim[plot]"    # plus matplotlib, for the example figures
+```
+
 ---
 
 ## Results
@@ -33,7 +38,7 @@ Python with no runtime dependencies.
 fundamental path and exogenous order arrivals (common random numbers). The 192
 simulations take about 26 s on a laptop.
 
-![Market-maker experiments](docs/figures/mm_experiments.png)
+![Market-maker experiments](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/mm_experiments.png)
 
 **1. Strategy comparison** (latency 0; `t` = ticks per share)
 
@@ -77,7 +82,7 @@ What the experiments show:
   the latent value. With a γ chosen against the fundamental, its inventory skew
   is negligible and it carries inventory through trends.
 
-![Single run](docs/figures/market_run.png)
+![Single run](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/market_run.png)
 
 *Single seed. The book tracks the latent fundamental with a lag; the Adaptive MM's
 inventory mean-reverts around zero. Rankings on one seed differ from the 16-seed
@@ -99,7 +104,7 @@ as seconds; 23 s on a laptop):
 | Order-sign autocorrelation, lag 1 / 10 / 100 | 0.39 / 0.36 / 0.14 | 0.16 / 0.12 / 0.01 | ≈ c·lag^−0.5 |
 | Impact prefactor Y in I = Yσ√(Q/V) | – | 0.08 ± 0.04 | 0.5–1 |
 
-![Stylized facts](docs/figures/stylized_facts.png)
+![Stylized facts](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/stylized_facts.png)
 
 The realistic preset gets the return statistics right: fat tails with the
 empirical cubic tail exponent, Gaussian-ward aggregation, no momentum, and

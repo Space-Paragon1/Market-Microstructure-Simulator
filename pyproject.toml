@@ -1,13 +1,14 @@
 [build-system]
-requires = ["hatchling>=1.21"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "microstructure-sim"
-version = "0.3.0"
+dynamic = ["version"]
 description = "Price-time priority limit order book and event-driven market microstructure simulator"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Alex Chidera Umeasalugo" }]
 requires-python = ">=3.10"
 dependencies = []
@@ -16,7 +17,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Financial and Insurance Industry",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -39,9 +39,18 @@ dev = [
 
 [project.urls]
 Repository = "https://github.com/Space-Paragon1/Market-Microstructure-Simulator"
+Changelog = "https://github.com/Space-Paragon1/Market-Microstructure-Simulator/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Space-Paragon1/Market-Microstructure-Simulator/issues"
+
+[tool.hatch.version]
+path = "src/microbook/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/microbook"]
+
+[tool.hatch.build.targets.sdist]
+# figures are served from GitHub (absolute URLs in the README), so leave them out
+include = ["src", "tests", "examples", "benchmarks", "README.md", "CHANGELOG.md", "LICENSE"]
 
 # --------------------------------------------------------------------------- #
 
