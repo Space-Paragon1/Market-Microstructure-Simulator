@@ -286,7 +286,8 @@ def plot_stylized_facts(summ: dict[str, dict[str, Any]], kurt_dts: tuple[int, ..
     ax.set_yscale("log")
     ax.set_xlabel("lag (trades, log)")
     ax.set_ylabel("sign autocorrelation (log; > 0 only)")
-    ax.set_title("(e) Order signs: memory too short")
+    gamma = summ["realistic"]["sign_gamma"]
+    ax.set_title(f"(e) Order signs: long memory, ∝ lag$^{{-{gamma:.2f}}}$")
 
     # (f) metaorder impact
     ax = axes[1, 2]
@@ -299,7 +300,7 @@ def plot_stylized_facts(summ: dict[str, dict[str, Any]], kurt_dts: tuple[int, ..
         ax.plot(ref_x, [0.5 * math.sqrt(x) for x in ref_x], color=MUTED, linestyle=":", linewidth=1)
         _end_label(ax, ref_x[-1], 0.5 * math.sqrt(ref_x[-1]), "real: 0.5·√(Q/V)")
         y, _ = summ["realistic"]["impact_Y"]
-        ax.set_title(f"(f) Impact: Y = {y:.2f}, below the √ law")
+        ax.set_title(f"(f) Impact: square-root law, Y = {y:.2f}")
     ax.axhline(0, color=AXIS, linewidth=0.8)
     ax.set_xscale("log")
     ax.set_xlabel("metaorder size / daily volume (log)")

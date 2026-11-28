@@ -28,6 +28,7 @@ from microbook.stylized import (
     hill_tail_index,
     impact_curve,
     log_lags,
+    metaorder_impacts,
     power_law_fit,
     sample_returns,
     stylized_facts,
@@ -247,7 +248,8 @@ def test_realistic_market_has_fat_tails_and_efficient_prices(runs):
     sf = stylized_facts(res.mid_path, res.fills, end=h)
     assert sf.hill_alpha < 4.5  # fat tails (Gaussian: grows without bound)
     assert sf.kurtosis_short > 5
-    assert abs(sf.return_acf_1) < 0.1
+    # no momentum; mild reversal at 10 steps is bid-ask bounce, as in real markets
+    assert -0.2 < sf.return_acf_1 < 0.1
     r100 = sample_returns(res.mid_path, 100, end=h)
     assert abs(acf(r100, [1])[0]) < 0.2
     assert sf.abs_return_acf[1] > 0.1  # volatility clustering
@@ -265,6 +267,27 @@ def test_realistic_market_still_tracks_the_fundamental(runs):
     pts = [(t, m) for t, m in zip(sim.ts.t, sim.ts.mid, strict=True) if not math.isnan(m)]
     err = statistics.fmean(abs(m - mkt.fundamental.at(t)) for t, m in pts)
     assert err < 0.05  # < 5 ticks on average
+
+
+def test_realistic_order_signs_have_long_memory(runs):
+    _, sim, h = runs["realistic"]
+    sf = stylized_facts(sim.result.mid_path, sim.result.fills, end=h)
+    assert sf.sign_acf[1] > 0.25
+    assert sf.sign_acf[100] > 0.03  # the simple market's memory is gone by lag 100
+    assert 0.3 < sf.sign_gamma < 0.8  # empirically ~0.5
+
+
+def test_realistic_metaorders_follow_the_square_root_law(runs):
+    mkt, sim, h = runs["realistic"]
+    res = sim.result
+    r100 = sample_returns(res.mid_path, 100, end=h)
+    day = 23_400
+    sigma = statistics.pstdev(r100) * math.sqrt(day / 100)
+    volume = sum(f.qty for f in res.fills) / (h / day)
+    pts = metaorder_impacts(mkt.metaorders, res.mid_path, daily_volume=volume, sigma=sigma)
+    y = [i / math.sqrt(q) for q, i in pts if q >= 1e-3]
+    assert len(y) > 50
+    assert 0.25 < statistics.fmean(y) < 1.5  # I = Y sigma sqrt(Q/V), empirically Y ~ 0.5-1
 
 
 def test_realistic_preset_accepts_overrides():

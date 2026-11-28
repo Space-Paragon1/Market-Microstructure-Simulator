@@ -12,6 +12,11 @@
 - Release workflow: tag `vX.Y.Z` to build, check and publish to PyPI (trusted publishing) and create a GitHub release.
 - Optional native build: `HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install ...` compiles the engine with mypyc (throughput 521k → 597k msg/s; 10–20% end to end). Off by default; CI tests the compiled wheel on Python 3.10 and 3.13.
 
+### Changed
+- **`MarketConfig.realistic()` now reproduces the two facts 0.3 missed.** Order-sign autocorrelation decays as `lag^-0.52` (0.39 / 0.31 / 0.05 / 0.02 at lags 1 / 10 / 100 / 1000; was 0.16 / 0.12 / 0.01 / 0.00), and the impact prefactor is `Y = 0.49 ± 0.02` (was 0.08), with a concave impact curve (exponent 0.51). Metaorders now split into 2-share children sent every step (`MetaorderConfig(rate=0.03, size_alpha=1.4, child_qty=2, child_rate=1.0)`), informed arrivals are less frequent (`rate=0.3`) and noise orders cancel faster (`cancel_prob=0.03`). Return statistics hold: Hill index 2.7, lag-1 autocorrelation of 100-step returns −0.01, volatility clustering unchanged. Runs with the preset are not reproducible across 0.3 → 0.4.
+- Known limitation: Y scales with metaorder execution speed in this model, unlike real markets.
+- `LimitOrderBook`: the market-order stop key is an integer sentinel instead of `-inf` (needed by mypyc; no behaviour change).
+
 ## 0.3.0
 
 Makes the closed-loop market statistically realistic and adds the tools to check it.

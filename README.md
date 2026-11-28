@@ -18,8 +18,8 @@ Python with no runtime dependencies.
   providers face real adverse selection.
 - **Realistic preset.** Stochastic volatility, self-exciting order flow and
   institutions splitting large orders. `MarketConfig.realistic()` reproduces fat
-  tails, volatility clustering and uncorrelated returns, measured with the
-  `microbook.stylized` toolkit.
+  tails, volatility clustering, uncorrelated returns, long memory in order signs
+  and square-root price impact, measured with the `microbook.stylized` toolkit.
 - **Research layer.** Order-entry latency, strategy timers and callbacks; four market
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
@@ -94,26 +94,35 @@ averages above.*
 Real markets share a set of statistical signatures, the *stylized facts* (Cont
 2001; Bouchaud et al. 2018). `examples/stylized_facts.py` measures them in the
 default market and in `MarketConfig.realistic()` (8 seeds × 200,000 steps, read
-as seconds; 23 s on a laptop):
+as seconds; 20 s on a laptop):
 
 | Statistic | `MarketConfig()` | `.realistic()` | Real markets |
 |---|---:|---:|---:|
-| Tail index (Hill, 10-step returns) | 7.1 | **3.0** | ≈ 3 |
-| Excess kurtosis at 10 / 100 / 1,000 steps | 4.5 / 0.2 / −0.6 | 34.5 / 3.4 / 1.3 | large, falling with horizon |
-| Return autocorrelation, lag 1 (100-step returns) | 0.52 | **0.04** | ≈ 0 |
-| \|Return\| autocorrelation at 10 / 100 / 1,000 steps | 0.11 / 0.02 / 0.00 | 0.28 / 0.13 / 0.04 | > 0, slow decay |
-| Order-sign autocorrelation, lag 1 / 10 / 100 | 0.39 / 0.36 / 0.14 | 0.16 / 0.12 / 0.01 | ≈ c·lag^−0.5 |
-| Impact prefactor Y in I = Yσ√(Q/V) | – | 0.08 ± 0.04 | 0.5–1 |
+| Tail index (Hill, 10-step returns) | 7.1 | **2.7** | ≈ 3 (2–5) |
+| Excess kurtosis at 10 / 100 / 1,000 steps | 4.5 / 0.2 / −0.6 | 40 / 4.0 / 1.6 | large, falling with horizon |
+| Return autocorrelation, lag 1 (100-step returns) | 0.52 | **−0.01** | ≈ 0 |
+| Return autocorrelation, lag 1 (10-step returns) | 0.04 | −0.08 | ≈ 0 or slightly < 0 (bid-ask bounce) |
+| \|Return\| autocorrelation at 10 / 100 / 1,000 steps | 0.11 / 0.02 / 0.00 | 0.32 / 0.10 / 0.03 | > 0, slow decay |
+| Order-sign autocorrelation, lag 1 / 10 / 100 / 1,000 | 0.39 / 0.36 / 0.14 / −0.01 | 0.39 / 0.31 / 0.05 / 0.02 | ≈ c·lag^−0.5 |
+| Order-sign decay, fitted exponent | – | **0.52** | ≈ 0.5 |
+| Impact prefactor Y in I = Yσ√(Q/V) | – | **0.49 ± 0.02** | 0.5–1 |
 
 ![Stylized facts](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/stylized_facts.png)
 
-The realistic preset gets the return statistics right: fat tails with the
-empirical cubic tail exponent, Gaussian-ward aggregation, no momentum, and
-clustered volatility. Two facts are still missing. Order signs lose their
-memory after about 100 trades instead of decaying as a power law, and large
-orders move the price about six times less than the square-root law, because
-informed arbitrage pulls the price back to the fundamental while a metaorder is
-still executing.
+The preset reproduces every fact in the table, and held-out seeds (11–18) give
+the same numbers within their error bars. Long memory in order signs comes
+from metaorders split into many small child orders. One metaorder then spans
+hundreds of trades, as institutional executions do. The same splitting lets a
+metaorder move the price faster than arbitrage pulls it back, which gives a
+concave, square-root impact curve (fitted exponent 0.51).
+
+What it does not capture: in this model the impact of a metaorder is a race
+between its execution and arbitrage, so Y is roughly proportional to execution
+speed. With one child order every 10 / 4 / 2 / 1 steps, Y is 0.0 / 0.14 /
+0.27 / 0.49, with everything else fixed. In real markets the participation rate
+matters much less. The preset matches the square-root law at its calibrated
+speed, but the law does not emerge at every speed. The tail index (2.7) is also
+slightly below the typical 3.
 
 ---
 

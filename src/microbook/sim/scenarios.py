@@ -48,24 +48,32 @@ class MarketConfig:
 
     @classmethod
     def realistic(cls, seed: int = 0, **overrides: Any) -> MarketConfig:
-        """Calibrated market with fat tails, volatility clustering and efficient prices.
+        """Calibrated market with the stylized facts of real markets.
 
         Compared with the defaults it adds stochastic volatility in the
         fundamental, self-exciting (Hawkes) noise market orders, metaorder
         splitting, and arbitrage capital that scales with the mispricing. That
         last change removes the strong short-horizon momentum of the simple
-        market (lag-1 autocorrelation of 100-step returns ~0.5 -> ~0.05).
-        Calibration on seeds 1-4, 200k steps each: Hill tail index ~3,
-        excess kurtosis ~28 / 2.8 / 0.8 at 10 / 100 / 1000-step horizons, and
-        |return| autocorrelation decaying over ~1000 steps.
+        market (lag-1 autocorrelation of 100-step returns ~0.5 -> ~0).
+
+        Metaorders are split into many small children (2 shares, one per step),
+        so one metaorder spans many trades: that is what gives order signs
+        their long memory and lets a metaorder move the price faster than
+        arbitrage pulls it back.
+
+        Calibration on seeds 1-8, 200k steps each (``examples/stylized_facts.py``):
+        Hill tail index ~2.7, excess kurtosis ~40 / 4 / 1.6 at 10 / 100 /
+        1000-step horizons, |return| autocorrelation decaying over ~1000
+        steps, order-sign autocorrelation ~ lag^-0.5, and metaorder impact
+        ~ 0.5 sigma sqrt(Q/V). Checked on held-out seeds 11-18.
         """
         base = cls(
             seed=seed,
             vol_of_vol=0.02,
             vol_persistence=0.999,
-            noise=replace(NoiseConfig(), market_rate=0.03, market_hawkes=HawkesConfig(branching=0.8)),
-            informed=InformedConfig(rate=0.5, qty=2, qty_per_tick=20),
-            metaorders=MetaorderConfig(rate=0.05),
+            noise=replace(NoiseConfig(), market_rate=0.03, cancel_prob=0.03, market_hawkes=HawkesConfig(branching=0.8)),
+            informed=InformedConfig(rate=0.3, qty=2, qty_per_tick=20),
+            metaorders=MetaorderConfig(rate=0.03, size_alpha=1.4, child_qty=2, child_rate=1.0),
         )
         return replace(base, **overrides)
 
