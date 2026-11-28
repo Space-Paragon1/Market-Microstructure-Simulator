@@ -1,0 +1,53 @@
+# Publishes the browser demo (docs/demo) to GitHub Pages, with a freshly built
+# wheel of the package. One-time setup: Settings -> Pages -> Source: GitHub Actions.
+name: Demo site
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "docs/demo/**", "pyproject.toml", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build --wheel
+      - name: smoke-test the demo backend against the wheel
+        run: |
+          python -m venv /tmp/demo-env
+          /tmp/demo-env/bin/pip install dist/*.whl
+          /tmp/demo-env/bin/python -I docs/demo/demo.py '{"horizon": 5000}'
+      - name: assemble the site
+        run: |
+          mkdir -p _site
+          cp docs/demo/index.html docs/demo/worker.js docs/demo/demo.py _site/
+          cp dist/*.whl _site/microbook.whl
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Maker Playground</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Run a market maker against a simulated limit order book in your browser: microbook, compiled to WebAssembly with Pyodide.">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --accent: #257de0;
+    --s1: #257de0;
+    --s2: #f47230;
+    --critical: #dc3c3d;
+    --wash: rgba(37, 125, 224, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface: #191919;
+      --text: #efefef;
+      --text-2: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent: #338ced;
+      --s1: #338ced;
+      --s2: #e76624;
+      --wash: rgba(51, 140, 237, 0.12);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #338ced;
+    --s1: #338ced;
+    --s2: #e76624;
+    --wash: rgba(51, 140, 237, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; font-weight: 650; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .lede { color: var(--text-2); max-width: 70ch; margin-bottom: 24px; }
+
+  /* controls: one row above everything they scope */
+  form {
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end;
+    padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+  label .row { display: flex; justify-content: space-between; gap: 8px; }
+  output { color: var(--text); font-variant-numeric: tabular-nums; }
+  select, input[type="number"] {
+    font: inherit; font-size: 14px; color: var(--text); background: var(--page);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 120px;
+  }
+  input[type="number"] { width: 96px; min-width: 0; }
+  input[type="range"] { width: 150px; accent-color: var(--accent); }
+  button {
+    font: inherit; font-weight: 600; color: #ffffff; background: var(--accent); border: 0;
+    border-radius: 6px; padding: 8px 18px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  button:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .status { min-height: 24px; margin: 12px 2px 16px; font-size: 13px; color: var(--text-2); }
+  .status.error { color: var(--critical); }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { font-size: 13px; color: var(--text-2); }
+  .tile .value { font-size: 24px; font-weight: 600; margin-top: 2px; }
+  .tile .note { font-size: 12px; color: var(--text-2); }
+
+  /* charts */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 8px; min-width: 0; }
+  .card .sub { font-size: 13px; color: var(--text-2); margin: 2px 0 8px; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+  .chart { position: relative; transition: opacity 150ms; }
+  .busy .chart, .busy .tile .value { opacity: 0.45; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-size: 11px; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+  .chart .end-label { font-size: 12px; fill: var(--text); }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    white-space: nowrap; display: none; z-index: 2;
+  }
+  .tip .head { color: var(--text-2); margin-bottom: 4px; }
+  .tip .line { display: flex; align-items: center; gap: 8px; }
+  .tip .line b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tip .line span { color: var(--text-2); }
+  .tip i { display: inline-block; width: 12px; height: 2px; border-radius: 1px; }
+
+  /* explainer + table view */
+  .notes { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px 32px; }
+  .notes h2 { margin-bottom: 6px; }
+  .notes p { color: var(--text-2); font-size: 14px; }
+  details { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-2); font-weight: 500; }
+  footer { margin-top: 32px; font-size: 13px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Market Maker Playground</h1>
+  <p class="lede">
+    Run a market maker against a simulated limit order book, entirely in your browser.
+    Noise traders supply liquidity, informed traders trade on a fundamental value nobody else
+    can see, and your market maker earns the spread while trying not to be picked off. The
+    simulator is <a href="https://github.com/Space-Paragon1/Market-Microstructure-Simulator">microbook</a>,
+    running as Python compiled to WebAssembly with Pyodide.
+  </p>
+
+  <form id="controls">
+    <label>Market
+      <select name="market">
+        <option value="simple">Simple</option>
+        <option value="realistic">Realistic (fat tails, metaorders)</option>
+      </select>
+    </label>
+    <label>Market maker
+      <select name="strategy">
+        <option value="adaptive">Adaptive (inventory skew, volatility)</option>
+        <option value="symmetric">Symmetric (fixed spread)</option>
+        <option value="avellaneda">Avellaneda–Stoikov</option>
+      </select>
+    </label>
+    <label><span class="row">Latency <output id="latency-out"></output></span>
+      <input type="range" name="latency" min="0" max="100" step="5">
+    </label>
+    <label><span class="row">Informed traders <output id="informed-out"></output></span>
+      <input type="range" name="informed" min="0" max="1.5" step="0.05">
+    </label>
+    <label>Length
+      <select name="horizon">
+        <option value="5000">5,000 steps</option>
+        <option value="20000">20,000 steps</option>
+        <option value="50000">50,000 steps</option>
+        <option value="100000">100,000 steps</option>
+      </select>
+    </label>
+    <label>Seed
+      <input type="number" name="seed" min="0" max="1000000" step="1">
+    </label>
+    <button type="submit" id="run" disabled>Run</button>
+  </form>
+  <div class="status" id="status" role="status" aria-live="polite">Starting…</div>
+
+  <div id="results">
+    <div class="tiles" id="tiles"></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Price</h2>
+        <p class="sub">The book's mid price tracks a fundamental value it cannot see.</p>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Mid price</span><span><i style="background:var(--s2)"></i>Fundamental</span></div>
+        <div class="chart" id="chart-price"></div>
+      </section>
+      <section class="card">
+        <h2>Market maker PnL</h2>
+        <p class="sub">Cash plus inventory marked to the mid, in dollars.</p>
+        <div class="chart" id="chart-pnl"></div>
+      </section>
+      <section class="card">
+        <h2>Inventory</h2>
+        <p class="sub">Shares held. Quotes skew against the position to bring it back to zero.</p>
+        <div class="chart" id="chart-inventory"></div>
+      </section>
+      <section class="card">
+        <h2>Markouts</h2>
+        <p class="sub">What a fill is worth h steps later, in ticks per share. Falling means adverse selection.</p>
+        <div class="chart" id="chart-markouts"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h2>What to try</h2>
+      <p>Raise <b>latency</b>: quotes update late, so informed traders hit them after the price has
+        already moved. Raise <b>informed traders</b>: more of each fill is adverse selection, and the
+        markout curve drops below zero. Switch to the <b>realistic</b> market: volatility clusters
+        and institutions split large orders, so the market maker sees long one-sided runs.</p>
+    </div>
+    <div>
+      <h2>How to read markouts</h2>
+      <p>A fill's markout at horizon h is how much the trade has made once the mid has moved for h
+        steps. At short horizons it is about the half-spread the market maker captured. If it
+        falls as h grows, the people trading with the market maker knew where the price was going.</p>
+    </div>
+  </div>
+
+  <details id="table-view">
+    <summary>Data table</summary>
+    <div class="tables" id="tables"></div>
+  </details>
+
+  <footer>
+    Each step is one time unit of the simulator's clock. The same seed gives the same market for
+    every strategy, so runs can be compared fairly.
+    <span id="version"></span>
+    <a href="https://github.com/Space-Paragon1/Market-Microstructure-Simulator">Source on GitHub</a>.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------- formatting ----------
+const MINUS = "−";
+const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const signed = (v, s) => (v < 0 ? MINUS : "") + s;
+const fmt = {
+  money: (v) => v == null ? "–" : signed(v, "$" + Math.abs(v).toFixed(2)),
+  price: (v) => v == null ? "–" : "$" + v.toFixed(2),
+  int: (v) => v == null ? "–" : signed(v, nf0.format(Math.abs(v))),
+  ticks: (v) => v == null ? "–" : signed(v, Math.abs(v).toFixed(2)),
+  steps: (v) => nf0.format(v),
+};
+
+// ---------- a small SVG line chart with a crosshair tooltip ----------
+const SVG = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function niceTicks(lo, hi, count) {
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+
+function lineChart(host, spec) {
+  host.replaceChildren();
+  const width = Math.max(260, host.clientWidth);
+  const height = 220;
+  const m = { top: 10, right: spec.endLabels ? 92 : 16, bottom: 28, left: 56 };
+  const w = width - m.left - m.right;
+  const h = height - m.top - m.bottom;
+  const xs = spec.x;
+  const n = xs.length;
+
+  const fx = spec.logX ? Math.log10 : (v) => v;
+  const x0 = fx(xs[0]), x1 = fx(xs[n - 1]);
+  const sx = (v) => m.left + ((fx(v) - x0) / (x1 - x0 || 1)) * w;
+  let lo = Infinity, hi = -Infinity;
+  for (const s of spec.series) for (const v of s.values) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (spec.zeroLine) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  const yt = niceTicks(lo, hi, 4);
+  const y0 = Math.min(lo, yt[0]), y1 = Math.max(hi, yt[yt.length - 1]);
+  const sy = (v) => m.top + h - ((v - y0) / (y1 - y0 || 1)) * h;
+
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img", tabindex: 0, "aria-label": spec.label });
+  host.appendChild(svg);
+
+  for (const t of yt) {
+    el("line", { x1: m.left, x2: m.left + w, y1: sy(t), y2: sy(t), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    el("text", { x: m.left - 8, y: sy(t) + 4, "text-anchor": "end" }, svg).textContent = spec.yFormat(t);
+  }
+  if (spec.zeroLine && y0 < 0 && y1 > 0) {
+    el("line", { x1: m.left, x2: m.left + w, y1: sy(0), y2: sy(0), stroke: "var(--axis)", "stroke-width": 1 }, svg);
+  }
+  el("line", { x1: m.left, x2: m.left + w, y1: m.top + h, y2: m.top + h, stroke: "var(--axis)", "stroke-width": 1 }, svg);
+  const xt = spec.xTicks ? spec.xTicks(w) : niceTicks(xs[0], xs[n - 1], Math.max(2, Math.floor(w / 110)));
+  for (const t of xt) {
+    if (fx(t) < x0 - 1e-9 || fx(t) > x1 + 1e-9) continue;
+    el("text", { x: sx(t), y: m.top + h + 18, "text-anchor": "middle" }, svg).textContent = spec.xFormat(t);
+  }
+
+  for (const s of spec.series) {
+    let d = "", pen = false;
+    s.values.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${sx(xs[i]).toFixed(1)},${sy(v).toFixed(1)}`;
+      pen = true;
+    });
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (spec.markers) {
+      s.values.forEach((v, i) => {
+        if (v != null) el("circle", { cx: sx(xs[i]), cy: sy(v), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      });
+    }
+  }
+
+  if (spec.endLabels) {
+    // direct labels at the right edge, pushed apart when they would collide
+    const ends = spec.series.map((s) => {
+      let i = s.values.length - 1;
+      while (i >= 0 && s.values[i] == null) i--;
+      return { s, y: i >= 0 ? sy(s.values[i]) : null };
+    }).filter((e) => e.y != null).sort((a, b) => a.y - b.y);
+    for (let k = 1; k < ends.length; k++) {
+      if (ends[k].y - ends[k - 1].y < 14) {
+        const mid = (ends[k].y + ends[k - 1].y) / 2;
+        ends[k - 1].y = mid - 7; ends[k].y = mid + 7;
+      }
+    }
+    for (const e of ends) {
+      el("text", { x: m.left + w + 8, y: e.y + 4, class: "end-label" }, svg).textContent = e.s.name;
+    }
+  }
+
+  // hover layer: a crosshair that snaps to the nearest sample, one tooltip for every series
+  const cross = el("line", { y1: m.top, y2: m.top + h, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dots = spec.series.map((s) => el("circle", { r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const tip = document.createElement("div");
+  tip.className = "tip";
+  host.appendChild(tip);
+  let current = -1;
+
+  function show(i) {
+    current = Math.max(0, Math.min(n - 1, i));
+    const px = sx(xs[current]);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren();
+    const head = document.createElement("div");
+    head.className = "head";
+    head.textContent = spec.xName(xs[current]);
+    tip.appendChild(head);
+    spec.series.forEach((s, k) => {
+      const v = s.values[current];
+      if (v == null) { dots[k].setAttribute("visibility", "hidden"); }
+      else {
+        dots[k].setAttribute("cx", px); dots[k].setAttribute("cy", sy(v)); dots[k].setAttribute("visibility", "visible");
+      }
+      const line = document.createElement("div");
+      line.className = "line";
+      const key = document.createElement("i");
+      key.style.background = s.color;
+      const val = document.createElement("b");
+      val.textContent = spec.yFormat(v, true);
+      const name = document.createElement("span");
+      name.textContent = s.name;
+      line.append(key, val, name);
+      tip.appendChild(line);
+    });
+    tip.style.display = "block";
+    const left = px + 12 + tip.offsetWidth > width ? px - 12 - tip.offsetWidth : px + 12;
+    tip.style.left = `${Math.max(0, left)}px`;
+    tip.style.top = `${m.top}px`;
+  }
+  function hide() {
+    current = -1;
+    cross.setAttribute("visibility", "hidden");
+    dots.forEach((d) => d.setAttribute("visibility", "hidden"));
+    tip.style.display = "none";
+  }
+  function nearest(px) {
+    let best = 0, dist = Infinity;
+    for (let i = 0; i < n; i++) {
+      const dd = Math.abs(sx(xs[i]) - px);
+      if (dd < dist) { dist = dd; best = i; }
+    }
+    return best;
+  }
+  const hit = el("rect", { x: m.left, y: m.top, width: w, height: h, fill: "transparent" }, svg);
+  hit.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect();
+    show(nearest(((ev.clientX - r.left) / r.width) * width));
+  });
+  hit.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", () => show(n - 1));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (ev) => {
+    const step = ev.shiftKey ? Math.ceil(n / 10) : 1;
+    if (ev.key === "ArrowLeft") { show((current < 0 ? n - 1 : current) - step); ev.preventDefault(); }
+    if (ev.key === "ArrowRight") { show((current < 0 ? 0 : current) + step); ev.preventDefault(); }
+  });
+}
+
+// ---------- page ----------
+const form = document.getElementById("controls");
+const runButton = document.getElementById("run");
+const statusEl = document.getElementById("status");
+const results = document.getElementById("results");
+const DEFAULTS = { market: "simple", strategy: "adaptive", latency: 0, informed: 0.4, horizon: 20000, seed: 1 };
+const INFORMED_DEFAULT = { simple: 0.4, realistic: 0.3 };
+let lastData = null;
+
+function readForm() {
+  const f = new FormData(form);
+  return {
+    market: f.get("market"),
+    strategy: f.get("strategy"),
+    latency: Number(f.get("latency")),
+    informed: Number(f.get("informed")),
+    horizon: Number(f.get("horizon")),
+    seed: Math.max(0, Math.round(Number(f.get("seed")) || 0)),
+  };
+}
+function writeForm(p) {
+  for (const [k, v] of Object.entries(p)) if (form.elements[k]) form.elements[k].value = v;
+  syncOutputs();
+}
+function syncOutputs() {
+  const p = readForm();
+  document.getElementById("latency-out").textContent = `${p.latency} steps`;
+  document.getElementById("informed-out").textContent = `${p.informed.toFixed(2)} / step`;
+}
+function paramsFromUrl() {
+  const q = new URLSearchParams(location.search);
+  const p = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) if (q.has(k)) p[k] = typeof DEFAULTS[k] === "number" ? Number(q.get(k)) : q.get(k);
+  if (!q.has("informed") && p.market in INFORMED_DEFAULT) p.informed = INFORMED_DEFAULT[p.market];
+  return p;
+}
+function setStatus(text, isError = false) {
+  statusEl.textContent = text;
+  statusEl.classList.toggle("error", isError);
+}
+
+form.addEventListener("input", syncOutputs);
+form.elements.market.addEventListener("change", () => {
+  form.elements.informed.value = INFORMED_DEFAULT[form.elements.market.value];
+  syncOutputs();
+});
+
+const worker = new Worker("worker.js", { type: "module" });
+let pending = null;
+worker.onmessage = ({ data }) => {
+  if (data.type === "status") setStatus(data.text);
+  else if (data.type === "ready") document.getElementById("version").textContent = `microbook ${data.version}.`;
+  else if (data.type === "result") { finish(); render(data.data); }
+  else if (data.type === "error") { finish(); setStatus(`Something went wrong: ${data.message}`, true); }
+};
+worker.onerror = (ev) => { finish(); setStatus(`The simulator could not start: ${ev.message || "worker error"}`, true); };
+
+function run(params) {
+  pending = params;
+  runButton.disabled = true;
+  results.classList.add("busy");
+  history.replaceState(null, "", "?" + new URLSearchParams(params).toString());
+  worker.postMessage({ type: "run", params });
+}
+function finish() {
+  pending = null;
+  runButton.disabled = false;
+  results.classList.remove("busy");
+}
+form.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!pending) run(readForm());
+});
+
+function tile(label, value, note) {
+  const d = document.createElement("div");
+  d.className = "tile";
+  const a = document.createElement("div"); a.className = "label"; a.textContent = label;
+  const b = document.createElement("div"); b.className = "value"; b.textContent = value;
+  d.append(a, b);
+  if (note) { const c = document.createElement("div"); c.className = "note"; c.textContent = note; d.appendChild(c); }
+  return d;
+}
+
+function table(caption, head, rows) {
+  const t = document.createElement("table");
+  const cap = document.createElement("caption");
+  cap.textContent = caption;
+  cap.style.cssText = "text-align:left;font-weight:600;padding:0 0 6px";
+  t.appendChild(cap);
+  const tr = document.createElement("tr");
+  for (const hname of head) { const th = document.createElement("th"); th.textContent = hname; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const r of rows) {
+    const row = document.createElement("tr");
+    for (const c of r) { const td = document.createElement("td"); td.textContent = c; row.appendChild(td); }
+    t.appendChild(row);
+  }
+  return t;
+}
+
+function draw(d) {
+  const stepName = (t) => `Step ${fmt.steps(t)}`;
+  lineChart(document.getElementById("chart-price"), {
+    label: "Mid price and fundamental value over time",
+    x: d.t, xFormat: fmt.steps, xName: stepName, yFormat: fmt.price,
+    series: [
+      { name: "Mid price", values: d.mid, color: "var(--s1)" },
+      { name: "Fundamental", values: d.fundamental, color: "var(--s2)" },
+    ],
+  });
+  lineChart(document.getElementById("chart-pnl"), {
+    label: "Market maker profit and loss over time",
+    x: d.t, xFormat: fmt.steps, xName: stepName, yFormat: fmt.money, zeroLine: true,
+    series: [{ name: "PnL", values: d.pnl, color: "var(--s1)" }],
+  });
+  lineChart(document.getElementById("chart-inventory"), {
+    label: "Market maker inventory over time",
+    x: d.t, xFormat: fmt.steps, xName: stepName, yFormat: fmt.int, zeroLine: true,
+    series: [{ name: "Inventory (shares)", values: d.inventory, color: "var(--s1)" }],
+  });
+  const mk = d.markouts;
+  lineChart(document.getElementById("chart-markouts"), {
+    label: "Markout per share by horizon",
+    x: mk.map((p) => p[0]), logX: true, markers: true, zeroLine: true,
+    xTicks: (w) => (w < 360 ? [1, 10, 100] : [1, 5, 10, 50, 100, 500]),
+    xFormat: (v) => String(v), xName: (v) => `${v} step${v === 1 ? "" : "s"} after the fill`,
+    yFormat: fmt.ticks,
+    series: [{ name: "ticks per share", values: mk.map((p) => p[1]), color: "var(--s1)" }],
+  });
+}
+
+function render(d) {
+  lastData = d;
+  const s = d.summary;
+  const share = s.market_volume ? (100 * s.volume) / s.market_volume : 0;
+  const tiles = document.getElementById("tiles");
+  tiles.replaceChildren(
+    tile("PnL", fmt.money(s.pnl), `max drawdown ${fmt.money(s.max_drawdown)}`),
+    tile("Volume traded", `${fmt.int(s.volume)} shares`, `${share.toFixed(1)}% of the market`),
+    tile("Spread captured", `${fmt.ticks(s.spread_capture_ticks)} ticks`, "per share, against the mid at the fill"),
+    tile("Markout after 500 steps", `${fmt.ticks(s.markout_500_ticks)} ticks`, "per share; below zero = picked off"),
+    tile("Largest inventory", `${fmt.int(s.max_abs_inventory)} shares`, "absolute position"),
+  );
+  draw(d);
+
+  const every = Math.max(1, Math.floor(d.t.length / 20));
+  const sampled = d.t.map((t, i) => i).filter((i) => i % every === 0 || i === d.t.length - 1);
+  document.getElementById("tables").replaceChildren(
+    table("Summary", ["Statistic", "Value"], [
+      ["PnL", fmt.money(s.pnl)],
+      ["Max drawdown", fmt.money(s.max_drawdown)],
+      ["Volume (shares)", fmt.int(s.volume)],
+      ["Market volume (shares)", fmt.int(s.market_volume)],
+      ["Spread captured (ticks/share)", fmt.ticks(s.spread_capture_ticks)],
+      ["Largest |inventory|", fmt.int(s.max_abs_inventory)],
+      ["Events simulated", fmt.int(s.events)],
+    ]),
+    table("Markouts", ["Horizon (steps)", "Ticks per share"], d.markouts.map(([hz, v]) => [String(hz), fmt.ticks(v)])),
+    table("Time series (sampled)", ["Step", "Mid", "Fundamental", "PnL", "Inventory"],
+      sampled.map((i) => [fmt.steps(d.t[i]), fmt.price(d.mid[i]), fmt.price(d.fundamental[i]), fmt.money(d.pnl[i]), fmt.int(d.inventory[i])])),
+  );
+
+  const p = d.params;
+  setStatus(`Simulated ${fmt.steps(p.horizon)} steps (${fmt.int(s.events)} events) in ${s.seconds.toFixed(1)} s, seed ${p.seed}.`);
+}
+
+let resizeTimer = null;
+new ResizeObserver(() => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => lastData && draw(lastData), 100);
+}).observe(results);
+
+writeForm(paramsFromUrl());
+run(readForm());
+</script>
+</body>
+</html>

@@ -32,6 +32,16 @@ pip install "microstructure-sim[rl]"      # plus gymnasium, for the RL environme
 
 ---
 
+## Try it in your browser
+
+The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+runs the simulator in the page, with no server, using [Pyodide](https://pyodide.org)
+(CPython compiled to WebAssembly). Pick a market maker and a market, add latency or
+informed traders, and see PnL, inventory and markouts; 20,000 steps take about a
+second. The source is in [`docs/demo/`](docs/demo/).
+
+[![Market Maker Playground](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/demo.png)](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+
 ## Results
 
 `examples/compare_market_makers.py` runs every strategy in the same market over
@@ -404,6 +414,7 @@ src/microbook/
 examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts,
                           # replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
+docs/demo/                # browser demo: index.html, worker.js (Pyodide), demo.py
 tests/                    # 146 tests incl. model-based and property-based
 ```
 
