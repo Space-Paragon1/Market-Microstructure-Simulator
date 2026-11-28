@@ -171,7 +171,10 @@ class MarketSimulator:
             raise ValueError("MODIFY event requires order_id and modify")
         owner = self._order_owner.get(ev.order_id)
         mid_before = self.lob.midprice()
-        report = self.lob.modify(ev.order_id, ts=self.now, **ev.modify)
+        if "reduce_by" in ev.modify:
+            report = self.lob.reduce(ev.order_id, ev.modify["reduce_by"])
+        else:
+            report = self.lob.modify(ev.order_id, ts=self.now, **ev.modify)
         idx = ev.owner if ev.owner is not None else (owner[0] if owner else None)
         self._process_report(report, mid_before, idx)
 
@@ -236,7 +239,7 @@ class MarketSimulator:
         for a in actions:
             et = a.etype
             if et is EventType.TIMER:
-                if a.time <= now:
+                if a.time < now or (a.time == now and not strat.same_time_timers):
                     raise ValueError(f"{strat.name}: timers must be scheduled in the future (t={a.time}, now={now})")
                 t = a.time
             else:

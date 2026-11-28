@@ -267,6 +267,50 @@ and `on_report(now, report)`. Each returns a list of `Action`s.
 
 ---
 
+## Replaying historical data
+
+`microbook.replay` feeds order-by-order exchange data through the matching engine.
+It reads the [LOBSTER](https://lobsterdata.com) format, the standard academic
+reconstruction of NASDAQ TotalView-ITCH (academic sample days are available on
+request from LOBSTER).
+
+```python
+from microbook.replay import build_replay, check_reconstruction, load_lobster
+from microbook.sim import AdaptiveMarketMaker, AdaptiveMMConfig, strategy_report
+
+day = load_lobster("AAPL_2012-06-21_message_10.csv", "AAPL_2012-06-21_orderbook_10.csv")
+print(check_reconstruction(day))  # rebuilt book vs the exchange's snapshots
+
+mm = AdaptiveMarketMaker(AdaptiveMMConfig(size=50, latency=5), name="mm")
+replay = build_replay(day, [mm], time_unit=1e-3)  # 1 clock unit = 1 ms
+sim = replay.run()
+print(strategy_report(sim, ["mm"], horizons=(100, 1_000, 10_000))["mm"])
+```
+
+- **Reconstruction.** New orders, partial cancels and deletions are applied as
+  they are. An execution is replayed as an IOC from the aggressor's side, so it
+  is matched by the engine's own price-time priority. Orders resting before the
+  file starts are seeded as one aggregate order per level. `check_reconstruction`
+  compares the rebuilt book with the recorded snapshot after every message.
+- **Backtests.** Any `Strategy` trades alongside the historical flow, with its
+  latency and analytics. A strategy is filled when history reaches its place in
+  the queue, or when an incoming order crosses its quote. The historical book is
+  then corrected, so a passive strategy with small orders leaves the recorded
+  book exactly intact (tested). The flow does not react to the strategy, so
+  market impact is ignored. Taking liquidity, or swallowing a whole incoming
+  order, makes the rest of the replay counterfactual; `HistoricalFlow.stats`
+  counts both.
+- **Validation without licensed data.** `synthetic_day()` generates
+  LOBSTER-format days from an independent FIFO reference model (it does not use
+  the engine), and `write_lobster()` saves them. On these the reconstruction is
+  exact at all levels after every message.
+
+`examples/replay_lobster.py` runs all three steps (reconstruction, a market-maker
+latency sweep, the day's stylized facts) on LOBSTER files, or on a synthetic day
+if none are given.
+
+---
+
 ## Project layout
 
 ```
@@ -274,6 +318,7 @@ src/microbook/
 ├── book.py               # LimitOrderBook: matching engine
 ├── order.py, types.py    # Order, Side, Fill, ExecutionReport, enums
 ├── stylized.py           # stylized facts: tails, ACFs, order-sign memory, impact
+├── replay.py             # LOBSTER I/O, historical replay, reconstruction check
 └── sim/
     ├── simulator.py      # MarketSimulator: event loop, latency, attribution
     ├── strategy.py       # Strategy, Action, TwoSidedQuoter, MarketMaker, TWAPExecutor
@@ -283,7 +328,7 @@ src/microbook/
     ├── portfolio.py      # average-cost PnL with maker/taker fees
     ├── execution_metrics.py, analytics.py, metrics.py
     └── orderflow.py      # open-loop Poisson flow (controlled tests)
-examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts
+examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts, replay_lobster
 benchmarks/               # bench_book, bench_sim, profile_book
 tests/                    # 146 tests incl. model-based and property-based
 ```

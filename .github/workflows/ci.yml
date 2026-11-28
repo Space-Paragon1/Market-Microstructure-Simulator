@@ -43,6 +43,7 @@ jobs:
           python examples/static_flow.py
           python examples/compare_market_makers.py --seeds 2 --horizon 2000
           python examples/stylized_facts.py --seeds 2 --horizon 20000
+          python examples/replay_lobster.py --synthetic-messages 5000
           python benchmarks/bench_book.py -n 20000 --repeat 1
 
   package:
@@ -59,4 +60,4 @@ jobs:
         run: |
           python -m venv /tmp/wheel-env
           /tmp/wheel-env/bin/pip install dist/*.whl
-          cd /tmp && /tmp/wheel-env/bin/python -c "import microbook, microbook.sim, microbook.stylized; print(microbook.__version__)"
+          cd /tmp && /tmp/wheel-env/bin/python -c "import microbook, microbook.sim, microbook.stylized, microbook.replay; print(microbook.__version__)"

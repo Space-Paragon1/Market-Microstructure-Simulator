@@ -44,6 +44,12 @@ class Action:
         return cls(time, EventType.MODIFY, {"order_id": order_id, "modify": mod})
 
     @classmethod
+    def reduce(cls, order_id: str, time: int, qty: int) -> Action:
+        """Partial cancel of ``qty`` shares, resolved when the message reaches the book
+        (see :meth:`LimitOrderBook.reduce`); keeps queue priority."""
+        return cls(time, EventType.MODIFY, {"order_id": order_id, "modify": {"reduce_by": qty}})
+
+    @classmethod
     def timer(cls, time: int) -> Action:
         return cls(time, EventType.TIMER)
 
@@ -61,7 +67,14 @@ class Strategy:
 
     ``latency`` delays every order message (submit/cancel/modify) by that many
     time units between the decision and its arrival at the book.
+
+    Timers must be in the future unless a subclass sets ``same_time_timers``:
+    then a timer at the current time is allowed and fires after everything
+    already queued for that time (the strategy must make progress each time,
+    or the run never ends).
     """
+
+    same_time_timers: bool = False
 
     def __init__(self, name: str, portfolio: Portfolio | None = None, *, latency: int = 0) -> None:
         if latency < 0:

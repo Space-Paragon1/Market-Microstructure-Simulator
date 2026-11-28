@@ -201,6 +201,14 @@ class BookMachine(RuleBasedStateMachine):
         report = self.lob.modify(oid, new_price=None if new_tick is None else new_tick * TICK, new_qty=new_qty)
         self._check(report, self.ref.modify(oid, new_tick, new_qty))
 
+    @precondition(lambda self: self.ids)
+    @rule(data=st.data(), qty=st.integers(1, 15))
+    def reduce(self, data, qty):
+        oid = data.draw(st.sampled_from(self.ids))
+        resting = self.ref._find(oid)
+        expected = self.ref.modify(oid, None, max(resting.qty - qty, 0)) if resting else (OrderStatus.REJECTED, [], [])
+        self._check(self.lob.reduce(oid, qty), expected)
+
     @invariant()
     def books_agree(self):
         self.lob.check_invariants()

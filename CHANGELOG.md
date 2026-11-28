@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+### Added
+- **Historical replay** (`microbook.replay`): LOBSTER message/orderbook readers and writer, `HistoricalFlow` (replays messages into a `MarketSimulator`, so any strategy can trade against real order flow), `build_replay`, and `check_reconstruction` (rebuilt book vs the recorded snapshot after every message). A strategy is filled when history reaches its queue position, and the historical book is corrected so passive strategies leave it intact.
+- `synthetic_day()`: LOBSTER-format days from an independent FIFO reference model, for trying the pipeline and testing without licensed data. Reconstruction of these is exact.
+- `LimitOrderBook.reduce(order_id, qty)` (cancel-by-size, keeps priority) and `Action.reduce`. Covered by the model-based differential test.
+- `Strategy.same_time_timers`: lets a strategy schedule a timer at the current time (used by the replay to apply one message per wake-up).
+- `examples/replay_lobster.py`.
+- Release workflow: tag `vX.Y.Z` to build, check and publish to PyPI (trusted publishing) and create a GitHub release.
+
 ## 0.3.0
 
 Makes the closed-loop market statistically realistic and adds the tools to check it.

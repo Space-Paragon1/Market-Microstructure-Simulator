@@ -295,6 +295,21 @@ class LimitOrderBook:
         (self._bids if order.side is Side.BUY else self._asks).remove(tick, order)
         return True
 
+    def reduce(self, order_id: str, qty: int) -> ExecutionReport:
+        """Partial cancel: remove ``qty`` shares from a resting order, keeping its priority.
+
+        Reducing by the whole open quantity or more cancels the order. Unlike
+        ``modify(new_qty=...)`` the amount is relative, so it is resolved against
+        the quantity resting when the message arrives (the semantics of an
+        exchange's cancel-by-size message, e.g. NASDAQ ITCH "order cancel").
+        """
+        if qty <= 0:
+            return self._reject(order_id, "reduce qty must be positive")
+        entry = self._orders.get(order_id)
+        if entry is None:
+            return self._reject(order_id, "unknown order id")
+        return self.modify(order_id, new_qty=max(entry[0].qty - qty, 0))
+
     def modify(
         self,
         order_id: str,
