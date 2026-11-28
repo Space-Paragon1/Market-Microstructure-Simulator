@@ -16,6 +16,10 @@ Python with no runtime dependencies.
 - **Closed-loop market.** Zero-intelligence noise traders and informed traders
   around a latent fundamental value, so prices are *discovered* and liquidity
   providers face real adverse selection.
+- **Realistic preset.** Stochastic volatility, self-exciting order flow and
+  institutions splitting large orders. `MarketConfig.realistic()` reproduces fat
+  tails, volatility clustering and uncorrelated returns, measured with the
+  `microbook.stylized` toolkit.
 - **Research layer.** Order-entry latency, strategy timers and callbacks; four market
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
@@ -78,6 +82,32 @@ What the experiments show:
 *Single seed. The book tracks the latent fundamental with a lag; the Adaptive MM's
 inventory mean-reverts around zero. Rankings on one seed differ from the 16-seed
 averages above.*
+
+### Does the simulated market look real?
+
+Real markets share a set of statistical signatures, the *stylized facts* (Cont
+2001; Bouchaud et al. 2018). `examples/stylized_facts.py` measures them in the
+default market and in `MarketConfig.realistic()` (8 seeds × 200,000 steps, read
+as seconds; 23 s on a laptop):
+
+| Statistic | `MarketConfig()` | `.realistic()` | Real markets |
+|---|---:|---:|---:|
+| Tail index (Hill, 10-step returns) | 7.1 | **3.0** | ≈ 3 |
+| Excess kurtosis at 10 / 100 / 1,000 steps | 4.5 / 0.2 / −0.6 | 34.5 / 3.4 / 1.3 | large, falling with horizon |
+| Return autocorrelation, lag 1 (100-step returns) | 0.52 | **0.04** | ≈ 0 |
+| \|Return\| autocorrelation at 10 / 100 / 1,000 steps | 0.11 / 0.02 / 0.00 | 0.28 / 0.13 / 0.04 | > 0, slow decay |
+| Order-sign autocorrelation, lag 1 / 10 / 100 | 0.39 / 0.36 / 0.14 | 0.16 / 0.12 / 0.01 | ≈ c·lag^−0.5 |
+| Impact prefactor Y in I = Yσ√(Q/V) | – | 0.08 ± 0.04 | 0.5–1 |
+
+![Stylized facts](docs/figures/stylized_facts.png)
+
+The realistic preset gets the return statistics right: fat tails with the
+empirical cubic tail exponent, Gaussian-ward aggregation, no momentum, and
+clustered volatility. Two facts are still missing. Order signs lose their
+memory after about 100 trades instead of decaying as a power law, and large
+orders move the price about six times less than the square-root law, because
+informed arbitrage pulls the price back to the fundamental while a metaorder is
+still executing.
 
 ---
 
@@ -173,9 +203,10 @@ flowchart LR
 
 | Agent | Behaviour |
 |---|---|
-| `FundamentalValue` | latent Gaussian random walk (optional jumps); invisible to the book |
-| `NoiseTrader` | zero-intelligence population (Smith, Farmer et al., 2003): Poisson limit orders placed relative to the opposite touch, Poisson market orders, proportional random cancellation |
-| `InformedTrader` | IOC orders when the book is mispriced vs the fundamental by more than a threshold |
+| `FundamentalValue` | latent Gaussian random walk, optional jumps and stochastic volatility; invisible to the book |
+| `NoiseTrader` | zero-intelligence population (Smith, Farmer et al., 2003): Poisson limit orders placed relative to the opposite touch, Poisson or self-exciting (`HawkesProcess`) market orders, proportional random cancellation |
+| `InformedTrader` | IOC orders when the book is mispriced vs the fundamental by more than a threshold, optionally sized by the mispricing |
+| `MetaorderTrader` | uninformed institutions splitting Pareto-sized orders into child market orders (Lillo, Mike & Farmer 2005); completed metaorders feed the impact analysis |
 
 **Strategies:**
 
@@ -237,18 +268,19 @@ and `on_report(now, report)`. Each returns a list of `Action`s.
 src/microbook/
 ├── book.py               # LimitOrderBook: matching engine
 ├── order.py, types.py    # Order, Side, Fill, ExecutionReport, enums
+├── stylized.py           # stylized facts: tails, ACFs, order-sign memory, impact
 └── sim/
     ├── simulator.py      # MarketSimulator: event loop, latency, attribution
     ├── strategy.py       # Strategy, Action, TwoSidedQuoter, MarketMaker, TWAPExecutor
     ├── strategies_mm.py  # AdaptiveMarketMaker, AvellanedaStoikovMarketMaker
-    ├── agents.py         # FundamentalValue, NoiseTrader, InformedTrader
-    ├── scenarios.py      # MarketConfig, build_market
+    ├── agents.py         # FundamentalValue, Noise/Informed/MetaorderTrader, HawkesProcess
+    ├── scenarios.py      # MarketConfig (+ realistic preset), build_market
     ├── portfolio.py      # average-cost PnL with maker/taker fees
     ├── execution_metrics.py, analytics.py, metrics.py
     └── orderflow.py      # open-loop Poisson flow (controlled tests)
-examples/                 # quickstart, static_flow, compare_market_makers
+examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts
 benchmarks/               # bench_book, bench_sim, profile_book
-tests/                    # 121 tests incl. model-based and property-based
+tests/                    # 146 tests incl. model-based and property-based
 ```
 
 ## Development
@@ -262,6 +294,7 @@ ruff check . && ruff format --check .            # lint / format
 mypy                                             # strict type checking
 
 python examples/compare_market_makers.py --plot docs/figures   # regenerate results
+python examples/stylized_facts.py --plot docs/figures          # regenerate realism figure
 python benchmarks/bench_book.py                                # engine benchmark
 ```
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0
+
+Makes the closed-loop market statistically realistic and adds the tools to check it.
+
+### Added
+- `microbook.stylized`: return sampling, autocorrelation, excess kurtosis, Hill tail index, aggressor-sign series, power-law fits, metaorder impact curves and a one-call `stylized_facts()` summary. The functions are pure and work on plain sequences, so they apply to historical data too.
+- Stochastic volatility in `FundamentalValue` (`vol_of_vol`, `vol_persistence`): log-volatility is a mean-reverting AR(1), normalized so the average variance is unchanged. With `vol_of_vol=0` the path is identical to 0.2.
+- `HawkesProcess` / `HawkesConfig`: self-exciting noise market orders (`NoiseConfig.market_hawkes`) at the same mean rate.
+- `MetaorderTrader` / `MetaorderConfig`: institutions splitting Pareto-sized orders into child market orders. Completed metaorders are exposed as `Market.metaorders` for impact measurement.
+- `InformedConfig.qty_per_tick` / `max_qty`: informed trade size can scale with the mispricing.
+- `MarketConfig.realistic()`: a calibrated preset with all of the above. It reproduces fat tails (Hill index ≈ 3), aggregational Gaussianity, near-zero return autocorrelation and volatility clustering.
+- `examples/stylized_facts.py` and `docs/figures/stylized_facts.png`.
+- Dependabot updates for GitHub Actions and pip.
+- Tests: 121 → 146.
+
+### Known gaps
+- Order-sign autocorrelation decays faster than the empirical `lag^-0.5`.
+- Metaorder impact is about six times below the square-root law (`Y ≈ 0.08` vs 0.5–1).
+
 ## 0.2.0
 
 A rewrite of the matching engine and a major extension of the simulator.
