@@ -178,7 +178,29 @@ cancels, 10% aggressive; Apple M2, CPython 3.12):
 Passive adds are slower because they now pay for duplicate-id protection, tick
 validation and an execution report. Cancels dominate real message traffic, so
 throughput still improves 3.5×. The full simulator, including agents and
-analytics, runs at about 160k events/s (`benchmarks/bench_sim.py`).
+analytics, runs at about 200k events/s (`benchmarks/bench_sim.py`).
+
+**Optional native build.** The engine (`book.py`, `order.py`, `types.py`) can be
+compiled with [mypyc](https://mypyc.readthedocs.io/). This needs a C compiler:
+
+```bash
+HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install --no-binary microstructure-sim microstructure-sim
+HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install .    # or from a checkout
+```
+
+The code is the same and CI runs the whole test suite against the compiled
+wheel. Best of 7 runs of the benchmark above:
+
+| | pure Python | compiled |
+|---|---:|---:|
+| Throughput | 521k msg/s | **597k msg/s** |
+| Passive add p50 | 0.83 µs | **0.58 µs** |
+| Aggressive p50 | 1.88 µs | **1.46 µs** |
+| Cancel p50 | 0.38 µs | **0.33 µs** |
+
+The whole simulator gains only 10–20%, because agents and strategies stay
+interpreted (they are meant to be subclassed). The gain is too small to justify
+platform-specific wheels, so the published wheel is pure Python.
 
 ---
 

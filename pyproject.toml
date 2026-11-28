@@ -50,6 +50,15 @@ path = "src/microbook/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/microbook"]
 
+# Optional native build: compiles the matching engine with mypyc (1.1-1.4x faster
+# per message, see the README). Off by default, so the published wheel stays pure
+# Python. Needs a C compiler. Enable with
+#   HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install --no-binary microstructure-sim microstructure-sim
+[tool.hatch.build.targets.wheel.hooks.mypyc]
+enable-by-default = false
+dependencies = ["hatch-mypyc>=0.16"]
+include = ["src/microbook/book.py", "src/microbook/order.py", "src/microbook/types.py"]
+
 [tool.hatch.build.targets.sdist]
 # figures are served from GitHub (absolute URLs in the README), so leave them out
 include = ["src", "tests", "examples", "benchmarks", "README.md", "CHANGELOG.md", "LICENSE"]

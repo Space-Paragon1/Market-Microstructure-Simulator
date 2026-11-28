@@ -44,7 +44,10 @@ from .types import (
     TimeInForce,
 )
 
-_NEG_INF = -math.inf
+# Sort key below every level (ticks come from float prices, so they stay far below
+# 2**63): a market order's stop key, so it sweeps the whole side. An int, so key
+# comparisons stay int-to-int (fast when compiled with mypyc).
+_NO_STOP = -(1 << 63)
 
 # Fast record construction for the hot path (bypasses NamedTuple.__new__'s
 # Python-level argument handling; field order must match ExecutionReport).
@@ -391,7 +394,7 @@ class LimitOrderBook:
         opp = self._asks if is_buy else self._bids
         opp_keys = opp.keys
         tick = 0
-        stop_key: float = _NEG_INF
+        stop_key = _NO_STOP
         if not market:
             price = order.price
             if price is None:
@@ -437,7 +440,7 @@ class LimitOrderBook:
         orders[oid] = (order, tick)
         return _report(_ER, (oid, _PARTIAL if fills else _NEW, fills, remaining, 0, stp_ids, None))
 
-    def _match(self, taker: Order, opp: _BookSide, stop_key: float) -> tuple[list[Fill], list[str], bool]:
+    def _match(self, taker: Order, opp: _BookSide, stop_key: int) -> tuple[list[Fill], list[str], bool]:
         """Sweep ``opp`` from the touch while levels cross. Returns
         ``(fills, stp_canceled_ids, halted_by_stp)``. Hot path: keep it lean."""
         fills: list[Fill] = []
@@ -477,7 +480,7 @@ class LimitOrderBook:
                 keys.pop()
         return fills, stp_ids, False
 
-    def _can_fill(self, taker: Order, opp: _BookSide, stop_key: float) -> bool:
+    def _can_fill(self, taker: Order, opp: _BookSide, stop_key: int) -> bool:
         """Would ``taker`` be completely filled right now? (FOK pre-check, no side effects.)"""
         need = taker.qty
         owner = taker.owner
