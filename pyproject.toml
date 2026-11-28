@@ -54,6 +54,8 @@ packages = ["src/microbook"]
 # per message, see the README). Off by default, so the published wheel stays pure
 # Python. Needs a C compiler. Enable with
 #   HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install --no-binary microstructure-sim microstructure-sim
+# From a checkout, build through the sdist (python -m build, not --wheel): the
+# hook compiles in place and would leave .so files shadowing src/microbook.
 [tool.hatch.build.targets.wheel.hooks.mypyc]
 enable-by-default = false
 dependencies = ["hatch-mypyc>=0.16"]

@@ -204,8 +204,14 @@ compiled with [mypyc](https://mypyc.readthedocs.io/). This needs a C compiler:
 
 ```bash
 HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install --no-binary microstructure-sim microstructure-sim
-HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install .    # or from a checkout
+
+# from a checkout: build through the sdist, which compiles in a temporary copy
+HATCH_BUILD_HOOK_ENABLE_MYPYC=true python -m build -o native/ && pip install native/*.whl
 ```
+
+Avoid `pip install .` and `python -m build --wheel` with the hook enabled: mypyc
+compiles in place and leaves `.so` files in `src/microbook/`. Those shadow the
+Python sources, so an editable install would silently ignore your edits.
 
 The code is the same and CI runs the whole test suite against the compiled
 wheel. Best of 7 runs of the benchmark above:
@@ -415,7 +421,7 @@ examples/                 # quickstart, static_flow, compare_market_makers, styl
                           # replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
 docs/demo/                # browser demo: index.html, worker.js (Pyodide), demo.py
-tests/                    # 146 tests incl. model-based and property-based
+tests/                    # 172 tests incl. model-based and property-based
 ```
 
 ## Development
@@ -424,7 +430,7 @@ tests/                    # 146 tests incl. model-based and property-based
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest --cov                                     # tests + coverage (94% branch)
+pytest --cov                                     # tests + coverage (95% branch)
 ruff check . && ruff format --check .            # lint / format
 mypy                                             # strict type checking
 
@@ -440,8 +446,8 @@ python benchmarks/bench_book.py                                # engine benchmar
 - The agents are stylized and their parameters are chosen for plausible depth,
   spread and tracking. They are **not** fitted to market data, so treat the results
   as qualitative mechanisms rather than calibrated estimates.
-- Pure Python: fast enough for research loops (hundreds of thousands of messages
-  per second), not a production matching engine.
+- Pure Python (optionally compiled with mypyc): fast enough for research loops
+  (hundreds of thousands of messages per second), not a production matching engine.
 
 ## License
 

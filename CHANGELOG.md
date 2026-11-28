@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0
+
+Replays historical data, adds a reinforcement-learning environment and a browser demo, and completes the realistic market: it now reproduces order-sign memory and square-root impact as well.
 
 ### Added
 - **Historical replay** (`microbook.replay`): LOBSTER message/orderbook readers and writer, `HistoricalFlow` (replays messages into a `MarketSimulator`, so any strategy can trade against real order flow), `build_replay`, and `check_reconstruction` (rebuilt book vs the recorded snapshot after every message). A strategy is filled when history reaches its queue position, and the historical book is corrected so passive strategies leave it intact.
@@ -9,6 +11,7 @@
 - `Strategy.same_time_timers`: lets a strategy schedule a timer at the current time (used by the replay to apply one message per wake-up).
 - `examples/replay_lobster.py`.
 - **Reinforcement learning** (`microbook.rl.MarketMakingEnv`, optional extra `[rl]`): a Gymnasium environment for market making in the closed-loop market, passing Gymnasium's environment checker. `examples/rl_market_making.py` trains a linear policy with the cross-entropy method; on held-out seeds it matches the hand-written `MarketMaker` rule.
+- Tests: 146 → 172 (replay, RL environment, `reduce` in the model-based test, order-sign memory and impact of the realistic preset).
 - Release workflow: tag `vX.Y.Z` to build, check and publish to PyPI (trusted publishing) and create a GitHub release.
 - **Browser demo** (`docs/demo/`, published to GitHub Pages by `.github/workflows/pages.yml`): the Market Maker Playground runs the simulator client-side with Pyodide in a Web Worker. You choose the market, the market maker, latency and informed flow, and it charts price vs fundamental, PnL, inventory and markouts. Light and dark themes, keyboard-accessible charts and a data table view.
 - Optional native build: `HATCH_BUILD_HOOK_ENABLE_MYPYC=true pip install ...` compiles the engine with mypyc (throughput 521k → 597k msg/s; 10–20% end to end). Off by default; CI tests the compiled wheel on Python 3.10 and 3.13.

@@ -77,8 +77,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install build
-      - name: build the compiled wheel
-        run: python -m build --wheel
+      - name: build the compiled wheel (through the sdist, as users would)
+        run: python -m build
         env:
           HATCH_BUILD_HOOK_ENABLE_MYPYC: "true"
       - name: test it outside the source tree
