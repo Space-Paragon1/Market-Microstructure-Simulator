@@ -121,13 +121,19 @@ def test_public_names_are_pinned(module: str) -> None:
     assert len(set(mod.__all__)) == len(mod.__all__), "duplicate names in __all__"
 
 
+def compiled(obj: object) -> bool:
+    """Whether ``obj`` comes from a mypyc-compiled module (which drops class docstrings)."""
+    mod = inspect.getmodule(obj)
+    return mod is not None and not str(getattr(mod, "__file__", "")).endswith(".py")
+
+
 @pytest.mark.parametrize("module", sorted(PUBLIC_API))
 def test_public_names_resolve_and_are_documented(module: str) -> None:
     mod = load(module)
     assert inspect.getdoc(mod), f"{module} has no module docstring"
     for name in mod.__all__:
         obj = getattr(mod, name)  # raises if __all__ names something undefined
-        if inspect.isclass(obj) or inspect.isfunction(obj):
+        if (inspect.isclass(obj) or inspect.isfunction(obj)) and not compiled(obj):
             assert inspect.getdoc(obj), f"{module}.{name} has no docstring"
 
 

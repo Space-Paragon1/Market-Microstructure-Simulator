@@ -214,7 +214,9 @@ compiles in place and leaves `.so` files in `src/microbook/`. Those shadow the
 Python sources, so an editable install would silently ignore your edits.
 
 The code is the same and CI runs the whole test suite against the compiled
-wheel. Best of 7 runs of the benchmark above:
+wheel, including the golden digests, so seeded results are identical. One
+difference: mypyc drops class docstrings, so `help(LimitOrderBook)` is empty in a
+compiled install (the documentation site has them). Best of 7 runs of the benchmark above:
 
 | | pure Python | compiled |
 |---|---:|---:|
