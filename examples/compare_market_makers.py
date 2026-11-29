@@ -30,8 +30,8 @@ from pathlib import Path
 from typing import Any
 
 from microbook.sim import (
+    AdaptiveConfig,
     AdaptiveMarketMaker,
-    AdaptiveMMConfig,
     AvellanedaStoikovConfig,
     AvellanedaStoikovMarketMaker,
     InformedConfig,
@@ -40,9 +40,9 @@ from microbook.sim import (
     Strategy,
     build_market,
     format_table,
+    markouts,
     strategy_report,
 )
-from microbook.sim.analytics import markouts
 
 TICK = 0.01
 MARKOUT_HORIZONS = (1, 5, 10, 25, 50, 100, 250)
@@ -52,7 +52,7 @@ def make_strategy(kind: str, latency: int, horizon: int) -> Strategy:
     if kind == "Symmetric MM":
         return MarketMaker("mm", half_spread_ticks=1, size=5, tick_interval=10, latency=latency)
     if kind in ("Adaptive MM", "Adaptive MM (no imbalance)"):
-        cfg = AdaptiveMMConfig(
+        cfg = AdaptiveConfig(
             base_half_spread_ticks=0.5,
             size=5,
             tick_interval=10,

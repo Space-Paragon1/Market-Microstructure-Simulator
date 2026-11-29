@@ -18,8 +18,8 @@ from typing import Any
 
 from microbook import __version__
 from microbook.sim import (
+    AdaptiveConfig,
     AdaptiveMarketMaker,
-    AdaptiveMMConfig,
     AvellanedaStoikovConfig,
     AvellanedaStoikovMarketMaker,
     MarketConfig,
@@ -48,7 +48,7 @@ def make_strategy(kind: str, latency: int, horizon: int) -> Strategy:
     if kind == "symmetric":
         return MarketMaker("mm", half_spread_ticks=1, size=5, tick_interval=10, latency=latency)
     if kind == "adaptive":
-        cfg = AdaptiveMMConfig(
+        cfg = AdaptiveConfig(
             base_half_spread_ticks=0.5,
             size=5,
             tick_interval=10,

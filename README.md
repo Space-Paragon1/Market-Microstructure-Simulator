@@ -324,12 +324,12 @@ request from LOBSTER).
 
 ```python
 from microbook.replay import build_replay, check_reconstruction, load_lobster
-from microbook.sim import AdaptiveMarketMaker, AdaptiveMMConfig, strategy_report
+from microbook.sim import AdaptiveMarketMaker, AdaptiveConfig, strategy_report
 
 day = load_lobster("AAPL_2012-06-21_message_10.csv", "AAPL_2012-06-21_orderbook_10.csv")
 print(check_reconstruction(day))  # rebuilt book vs the exchange's snapshots
 
-mm = AdaptiveMarketMaker(AdaptiveMMConfig(size=50, latency=5), name="mm")
+mm = AdaptiveMarketMaker(AdaptiveConfig(size=50, latency=5), name="mm")
 replay = build_replay(day, [mm], time_unit=1e-3)  # 1 clock unit = 1 ms
 sim = replay.run()
 print(strategy_report(sim, ["mm"], horizons=(100, 1_000, 10_000))["mm"])
@@ -421,7 +421,7 @@ examples/                 # quickstart, static_flow, compare_market_makers, styl
                           # replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
 docs/demo/                # browser demo: index.html, worker.js (Pyodide), demo.py
-tests/                    # 172 tests incl. model-based and property-based
+tests/                    # 187 tests incl. model-based, property-based and API snapshot
 ```
 
 ## Development
@@ -439,6 +439,40 @@ python examples/compare_market_makers.py --plot docs/figures   # regenerate resu
 python examples/stylized_facts.py --plot docs/figures          # regenerate realism figure
 python benchmarks/bench_book.py                                # engine benchmark
 ```
+
+## Stability and versioning
+
+From 1.0.0, microbook follows [Semantic Versioning](https://semver.org): a patch
+release fixes bugs, a minor release adds features, and only a major release removes
+or changes public API. Until 1.0.0, a minor release may break the API, and every
+break is listed in [CHANGELOG.md](CHANGELOG.md) with what to use instead.
+
+**The public API** is every name in `__all__` of `microbook`, `microbook.sim`,
+`microbook.stylized`, `microbook.replay` and `microbook.rl`, together with the
+documented parameters, attributes and return values of those names. Nothing else is
+public:
+
+- Import from the packages above, not from submodules such as `microbook.sim.agents`.
+  The submodule layout can change in any release.
+- Names starting with an underscore are internal.
+- The text formatting of reports and tables (`format_table`, the examples' output)
+  can change in any release.
+
+`tests/test_public_api.py` pins the public names, so an accidental change fails CI.
+
+**Deprecation.** A public name that is renamed or replaced keeps working, with a
+`DeprecationWarning` that names its replacement, for at least one minor release, and
+is removed only in the next major release. The changelog lists every deprecation.
+
+**Reproducibility.** A given version, seed and configuration produces identical
+fills on every supported Python, with or without the compiled build. Golden digests
+in `tests/test_sim_determinism.py` check this in CI. A release that changes seeded
+output (a recalibration or a bug fix) says so in the changelog. Simulated numbers
+from different minor versions are therefore not guaranteed to match.
+
+**Python versions.** The supported CPython versions are the ones tested in CI and
+listed in the package classifiers. Support for a version is dropped only in a minor
+release, with a changelog note.
 
 ## Limitations
 

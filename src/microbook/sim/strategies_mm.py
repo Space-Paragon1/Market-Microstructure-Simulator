@@ -15,7 +15,7 @@ Quotes = tuple[float | None, float | None, int, int]
 
 
 @dataclass
-class AdaptiveMMConfig:
+class AdaptiveConfig:
     """Parameters of :class:`AdaptiveMarketMaker`."""
 
     tick_size: float | None = None  # quoting unit; None = the book's tick
@@ -52,8 +52,8 @@ class AdaptiveMarketMaker(TwoSidedQuoter):
     bid stays strictly below the ask.
     """
 
-    def __init__(self, cfg: AdaptiveMMConfig | None = None, name: str = "amm") -> None:
-        cfg = cfg or AdaptiveMMConfig()
+    def __init__(self, cfg: AdaptiveConfig | None = None, name: str = "amm") -> None:
+        cfg = cfg or AdaptiveConfig()
         super().__init__(name, tick_interval=cfg.tick_interval, latency=cfg.latency)
         self.cfg = cfg
         self._mid_hist: deque[float] = deque(maxlen=max(2, cfg.vol_window))

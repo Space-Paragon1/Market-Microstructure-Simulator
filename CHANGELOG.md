@@ -7,6 +7,20 @@
 - pre-commit hooks (ruff lint and format, YAML/TOML checks); `pre-commit` is in the `dev` extra.
 - A coverage floor: `pytest --cov` fails below 90% branch coverage.
 - Docstrings on every public module, class, function and method, enforced by ruff's `D1` rules on `src/`.
+- `microbook.sim` now exports `FlowConfig`, `PoissonOrderFlow`, `imbalance`, `inventory_stats`, `max_drawdown` and `mid_at`, which were reachable only through submodules. `microbook.replay` exports `PRICE_SCALE`.
+- `__all__` in `microbook.book`, `microbook.order` and `microbook.types`.
+- A stability policy (README, "Stability and versioning"): SemVer from 1.0, a definition of the public API, deprecation rules and a reproducibility promise.
+- `tests/test_public_api.py` pins every public name and checks each one is documented. Golden digests of two seeded runs (`tests/test_sim_determinism.py`) check that results are identical on every supported Python and on the compiled build.
+
+### Deprecated
+- `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.
+- `TimeSeries.spr` and `TimeSeries.imb` are now `TimeSeries.spread` and `TimeSeries.imbalance`, matching the keys of `TimeSeries.as_dict()`. The old attributes still work and warn. Constructing a `TimeSeries` with the keywords `spr=` or `imb=` no longer works.
+
+All deprecated names will be removed in 2.0.
+
+### Removed
+- `microbook.sim.metrics.spread`, a wrapper around `LimitOrderBook.spread()`; use the method.
+- `microbook.sim.agents.poisson` is now private (`_poisson`). It is an internal sampler, not part of the API.
 
 ## 0.4.0
 

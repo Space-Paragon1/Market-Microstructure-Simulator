@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import statistics
+import warnings
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
@@ -13,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from microbook import LimitOrderBook
 
 from .execution_metrics import FillRecord
-from .metrics import imbalance, spread
+from .metrics import imbalance
 
 if TYPE_CHECKING:
     from .simulator import MarketSimulator
@@ -25,22 +26,34 @@ class TimeSeries:
 
     t: list[int] = field(default_factory=list)
     mid: list[float] = field(default_factory=list)
-    spr: list[float] = field(default_factory=list)
-    imb: list[float] = field(default_factory=list)
+    spread: list[float] = field(default_factory=list)
+    imbalance: list[float] = field(default_factory=list)
 
     def record(self, now: int, lob: LimitOrderBook) -> None:
         """Append the current mid, spread and top-3 imbalance (NaN where undefined)."""
         self.t.append(now)
         m = lob.midprice()
         self.mid.append(m if m is not None else math.nan)
-        s = spread(lob)
-        self.spr.append(s if s is not None else math.nan)
+        s = lob.spread()
+        self.spread.append(s if s is not None else math.nan)
         im = imbalance(lob, levels=3)
-        self.imb.append(im if im is not None else math.nan)
+        self.imbalance.append(im if im is not None else math.nan)
 
     def as_dict(self) -> dict[str, list[Any]]:
-        """The recorded series as lists keyed by name."""
-        return {"t": self.t, "mid": self.mid, "spread": self.spr, "imbalance": self.imb}
+        """The recorded series as lists keyed by field name."""
+        return {"t": self.t, "mid": self.mid, "spread": self.spread, "imbalance": self.imbalance}
+
+    @property
+    def spr(self) -> list[float]:
+        """Deprecated alias of :attr:`spread` (removed in 2.0)."""
+        warnings.warn("TimeSeries.spr is deprecated; use TimeSeries.spread", DeprecationWarning, stacklevel=2)
+        return self.spread
+
+    @property
+    def imb(self) -> list[float]:
+        """Deprecated alias of :attr:`imbalance` (removed in 2.0)."""
+        warnings.warn("TimeSeries.imb is deprecated; use TimeSeries.imbalance", DeprecationWarning, stacklevel=2)
+        return self.imbalance
 
 
 def _time_of(entry: tuple[int, float]) -> int:

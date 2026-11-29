@@ -8,7 +8,7 @@ import pytest
 
 from microbook import Side
 from microbook.sim import FundamentalValue, MarketConfig, build_market, format_table, markouts, pnl_stats
-from microbook.sim.agents import poisson
+from microbook.sim.agents import _poisson
 from microbook.sim.analytics import inventory_stats, max_drawdown, mid_at, strategy_report
 from microbook.sim.execution_metrics import FillRecord
 
@@ -61,9 +61,9 @@ def test_strategy_report_on_a_market():
 def test_poisson_sampler_moments():
     rng = random.Random(0)
     for lam in (0.3, 4.0, 50.0):
-        xs = [poisson(rng, lam) for _ in range(20_000)]
+        xs = [_poisson(rng, lam) for _ in range(20_000)]
         assert statistics.fmean(xs) == pytest.approx(lam, rel=0.05)
-    assert poisson(rng, 0.0) == 0
+    assert _poisson(rng, 0.0) == 0
 
 
 def test_fundamental_is_deterministic_and_query_order_independent():

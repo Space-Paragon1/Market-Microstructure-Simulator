@@ -6,8 +6,8 @@ from hypothesis import given
 
 from microbook import LimitOrderBook, Order, Side
 from microbook.sim import (
+    AdaptiveConfig,
     AdaptiveMarketMaker,
-    AdaptiveMMConfig,
     AvellanedaStoikovConfig,
     AvellanedaStoikovMarketMaker,
     EventType,
@@ -32,7 +32,7 @@ def two_sided(bid=99.0, ask=101.0, bid_qty=50, ask_qty=50, tick=1.0) -> LimitOrd
 )
 def test_adaptive_mm_never_crosses_itself_or_the_touch(inv, bid_qty, ask_qty, vol):
     lob = two_sided(bid_qty=bid_qty, ask_qty=ask_qty)
-    amm = AdaptiveMarketMaker(AdaptiveMMConfig(inv_k=0.5, inv_limit=1_000, vol_k=vol, imb_k=3.0, tick_interval=1))
+    amm = AdaptiveMarketMaker(AdaptiveConfig(inv_k=0.5, inv_limit=1_000, vol_k=vol, imb_k=3.0, tick_interval=1))
     amm.portfolio.position = inv
     actions = amm.on_tick(10, lob)
     quotes = {a.kwargs["order"].side: a.kwargs["order"] for a in actions if a.etype is EventType.SUBMIT}
@@ -55,7 +55,7 @@ def test_quoter_keeps_priority_when_price_unchanged():
 
 def test_inventory_limit_pulls_one_side():
     lob = two_sided()
-    amm = AdaptiveMarketMaker(AdaptiveMMConfig(inv_limit=10))
+    amm = AdaptiveMarketMaker(AdaptiveConfig(inv_limit=10))
     amm.portfolio.position = 10
     bid, ask, _, _ = amm.compute_quotes(0, lob)
     assert bid is None and ask is not None

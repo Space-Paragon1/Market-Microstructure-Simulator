@@ -78,6 +78,7 @@ from .sim.strategy import Action, Strategy
 from .types import ExecutionReport, Fill, OrderStatus, Side, STPMode, TimeInForce
 
 __all__ = [
+    "PRICE_SCALE",
     "BookSnapshot",
     "HistoricalFlow",
     "LobsterDay",

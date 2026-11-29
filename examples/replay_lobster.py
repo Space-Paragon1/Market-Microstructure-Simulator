@@ -23,7 +23,7 @@ import time
 from collections import Counter
 
 from microbook.replay import LobsterDay, build_replay, check_reconstruction, load_lobster, synthetic_day
-from microbook.sim import AdaptiveMarketMaker, AdaptiveMMConfig, format_table, strategy_report
+from microbook.sim import AdaptiveConfig, AdaptiveMarketMaker, format_table, strategy_report
 from microbook.stylized import stylized_facts
 
 TIME_UNIT = 1e-3  # 1 clock unit = 1 ms
@@ -32,7 +32,7 @@ MARKOUTS_MS = (100, 1_000, 10_000)
 
 
 def backtest(day: LobsterDay, latency: int, tick: float) -> tuple[dict[str, float], Counter[str]]:
-    cfg = AdaptiveMMConfig(
+    cfg = AdaptiveConfig(
         size=50, tick_interval=100, latency=latency, inv_limit=500, inv_k=0.004, max_skew_ticks=4, vol_window=50
     )
     mm = AdaptiveMarketMaker(cfg, name="mm")

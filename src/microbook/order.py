@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from .types import OrderType, Side, TimeInForce
 
+__all__ = ["Order"]
+
 
 @dataclass(slots=True)
 class Order:

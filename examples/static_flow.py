@@ -12,19 +12,20 @@ from __future__ import annotations
 
 from microbook import LimitOrderBook, Order, Side
 from microbook.sim import (
+    AdaptiveConfig,
     AdaptiveMarketMaker,
-    AdaptiveMMConfig,
     EventType,
+    FlowConfig,
     MarketSimulator,
+    PoissonOrderFlow,
     TWAPExecutor,
     format_table,
     strategy_report,
 )
-from microbook.sim.orderflow import FlowConfig, PoissonOrderFlow
 
 
 def main() -> None:
-    amm = AdaptiveMarketMaker(AdaptiveMMConfig(tick_size=1.0, tick_interval=10, size=5, inv_limit=25), name="amm")
+    amm = AdaptiveMarketMaker(AdaptiveConfig(tick_size=1.0, tick_interval=10, size=5, inv_limit=25), name="amm")
     twap = TWAPExecutor(Side.BUY, total_qty=40, start=50, end=250, tick_interval=20, name="twap_buy")
 
     sim = MarketSimulator(LimitOrderBook(tick_size=0.01), [amm, twap])

@@ -38,7 +38,7 @@ from microbook.types import Fill
 from .strategy import Action, Strategy
 
 
-def poisson(rng: random.Random, lam: float) -> int:
+def _poisson(rng: random.Random, lam: float) -> int:
     """Poisson(lam) sample (Knuth's method; fine for the small rates used here)."""
     if lam <= 0:
         return 0
@@ -161,7 +161,7 @@ class HawkesProcess:
 
     def step(self) -> int:
         """Draw this step's number of arrivals and update the self-excitation."""
-        n = poisson(self._rng, self.intensity)
+        n = _poisson(self._rng, self.intensity)
         self._e = [(e + a * n) * d for e, a, d in zip(self._e, self._a, self._d, strict=True)]
         return n
 
@@ -216,7 +216,7 @@ class _Pool:
         An order picked here may still be in flight; the cancel is sent anyway
         and arrives after it (FIFO), so nothing is ever orphaned.
         """
-        n = min(len(self.ids), poisson(rng, prob * len(self.ids)))
+        n = min(len(self.ids), _poisson(rng, prob * len(self.ids)))
         for _ in range(n):
             oid = self.ids[int(rng.random() * len(self.ids))]
             self.drop(oid)
@@ -298,7 +298,7 @@ class NoiseTrader(Strategy):
         bb_t = lob.to_ticks(bb) if bb is not None else ref_t
         ba_t = lob.to_ticks(ba) if ba is not None else ref_t + 1
 
-        for _ in range(poisson(rng, cfg.limit_rate)):
+        for _ in range(_poisson(rng, cfg.limit_rate)):
             side = Side.BUY if rng.random() < 0.5 else Side.SELL
             qty = rng.randint(cfg.min_qty, cfg.max_qty)
             off = self._offset()
@@ -306,7 +306,7 @@ class NoiseTrader(Strategy):
             if tick >= 1:
                 actions.append(self._limit(self.next_order_id(), side, lob.price_of(tick), qty, now))
 
-        n_market = self._hawkes.step() if self._hawkes is not None else poisson(rng, cfg.market_rate)
+        n_market = self._hawkes.step() if self._hawkes is not None else _poisson(rng, cfg.market_rate)
         for _ in range(n_market):
             side = Side.BUY if rng.random() < 0.5 else Side.SELL
             qty = rng.randint(cfg.min_qty, cfg.max_qty)
@@ -369,7 +369,7 @@ class InformedTrader(Strategy):
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
         """On an arrival, trade if the book is mispriced by more than the threshold."""
         actions = [Action.timer(now + 1)]
-        if poisson(self._rng, self.cfg.rate) == 0:
+        if _poisson(self._rng, self.cfg.rate) == 0:
             return actions
         cfg = self.cfg
         v = self.fundamental.at(now)
@@ -453,7 +453,7 @@ class MetaorderTrader(Strategy):
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
         """Start new metaorders, then send one child order for each active metaorder with probability ``child_rate``."""
         rng, cfg = self._rng, self.cfg
-        for _ in range(poisson(rng, cfg.rate)):
+        for _ in range(_poisson(rng, cfg.rate)):
             side = Side.BUY if rng.random() < 0.5 else Side.SELL
             q = self.draw_size()
             self._n += 1

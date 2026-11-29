@@ -97,7 +97,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 9 — Engineering hardening
 
-- [ ] **9.1** Python 3.14 support. Acceptance: CI tests 3.10–3.14 (the demo already
+- [x] **9.1** Python 3.14 support. Acceptance: CI tests 3.10–3.14 (the demo already
       runs on 3.14 through Pyodide); classifiers and badge updated.
 - [x] **9.2** Coverage floor. Acceptance: CI fails below 90% branch coverage
       (currently 95%).
@@ -108,12 +108,12 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 10 — Public API and stability
 
-- [ ] **10.1** API review. Everything exported is intentional, consistently named
+- [x] **10.1** API review. Everything exported is intentional, consistently named
       and documented, and internal helpers are private. Changes are listed in the
       changelog.
-- [ ] **10.2** A test pins the public API surface, so an accidental addition or
+- [x] **10.2** A test pins the public API surface, so an accidental addition or
       removal fails CI.
-- [ ] **10.3** Stability policy, written down. Semantic versioning from 1.0; a
+- [x] **10.3** Stability policy, written down. Semantic versioning from 1.0; a
       definition of the public API; deprecations warn for one minor release
       before removal.
 

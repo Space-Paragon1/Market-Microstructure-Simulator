@@ -6,8 +6,8 @@ import pytest
 
 from microbook import LimitOrderBook, Order, OrderRejected, OrderStatus, Side
 from microbook.sim import (
+    AdaptiveConfig,
     AdaptiveMarketMaker,
-    AdaptiveMMConfig,
     EventType,
     ExecutionMetrics,
     MarketSimulator,
@@ -111,7 +111,7 @@ def test_adaptive_mm_skew_shifts_quotes_instead_of_crossing(inventory):
     lob = LimitOrderBook(tick_size=1.0)
     lob.place_limit(Order("a", Side.SELL, 101.0, 50))
     lob.place_limit(Order("b", Side.BUY, 99.0, 50))
-    amm = AdaptiveMarketMaker(AdaptiveMMConfig(inv_k=0.1, inv_limit=100, imb_k=0.0, vol_k=0.0))
+    amm = AdaptiveMarketMaker(AdaptiveConfig(inv_k=0.1, inv_limit=100, imb_k=0.0, vol_k=0.0))
     amm.portfolio.position = inventory
     bid, ask, _, _ = amm.compute_quotes(100, lob)
     assert bid is not None and ask is not None
@@ -129,6 +129,6 @@ def test_adaptive_mm_imbalance_leans_toward_heavier_side():
     lob = LimitOrderBook(tick_size=1.0)
     lob.place_limit(Order("a", Side.SELL, 101.0, 10))
     lob.place_limit(Order("b", Side.BUY, 99.0, 90))  # bid-heavy: buying pressure
-    amm = AdaptiveMarketMaker(AdaptiveMMConfig(inv_k=0.0, imb_k=2.0, vol_k=0.0))
+    amm = AdaptiveMarketMaker(AdaptiveConfig(inv_k=0.0, imb_k=2.0, vol_k=0.0))
     bid, ask, _, _ = amm.compute_quotes(100, lob)
     assert (bid + ask) / 2 > 100.0
