@@ -2,7 +2,7 @@
 
 Events live in a min-heap keyed by ``(time, seq)`` where ``seq`` is a global
 scheduling counter, so simultaneous events are processed FIFO and every run is
-exactly reproducible. Strategies interact only through :class:`Action` objects;
+exactly reproducible. Strategies interact only through [`Action`][microbook.sim.Action] objects;
 order messages they send arrive at the book after the strategy's ``latency``.
 """
 
@@ -27,12 +27,17 @@ class SimResult:
     """Everything recorded during a run. Accumulates across successive ``run`` calls."""
 
     fills: list[Fill] = field(default_factory=list)
+    """Every fill in the market, in execution order."""
     snapshots: list[dict[str, Any]] = field(default_factory=list)
+    """L2 snapshots, one per `SNAPSHOT` event, when `record_snapshots` is on."""
     pnl_t: list[int] = field(default_factory=list)
+    """Times of the PnL and inventory samples (one per `SNAPSHOT`)."""
     pnl_series: dict[str, list[float]] = field(default_factory=dict)
+    """Total PnL of each strategy, by name, marked to mid at `pnl_t`; NaN while the book is one-sided."""
     inventory_series: dict[str, list[int]] = field(default_factory=dict)
-    # (time, mid) appended whenever the midprice changes; NaN while one-sided
+    """Position of each strategy, by name, at `pnl_t`."""
     mid_path: list[tuple[int, float]] = field(default_factory=list)
+    """`(time, mid)`, appended whenever the midprice changes; the mid is NaN while the book is one-sided."""
 
     def mid_at(self, t: int) -> float | None:
         """Midprice in force at the end of time ``t`` (``None`` if undefined)."""
@@ -89,7 +94,7 @@ class MarketSimulator:
     # ------------------------------------------------------------------ #
 
     def schedule(self, time: int, etype: EventType, **kwargs: Any) -> None:
-        """Schedule an event. ``kwargs`` are :class:`Event` fields (``order``,
+        """Schedule an event. ``kwargs`` are [`Event`][microbook.sim.Event] fields (``order``,
         ``order_id``, ``modify``)."""
         if time < self.now:
             raise ValueError(f"cannot schedule at t={time} < now={self.now}")

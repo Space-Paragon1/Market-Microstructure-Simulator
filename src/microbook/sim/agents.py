@@ -2,22 +2,22 @@
 
 Together these produce a market with genuine price discovery:
 
-* :class:`FundamentalValue` — a latent "true" price (Gaussian random walk with
+* [`FundamentalValue`][microbook.sim.FundamentalValue] — a latent "true" price (Gaussian random walk with
   optional Poisson jumps). No book participant observes it except informed traders.
-* :class:`NoiseTrader` — a zero-intelligence population in the spirit of
+* [`NoiseTrader`][microbook.sim.NoiseTrader] — a zero-intelligence population in the spirit of
   Smith, Farmer, Gillemot & Krishnamurthy (2003): Poisson limit-order arrivals
   placed relative to the *current* opposite touch, Poisson market orders, and
   proportional random cancellation. It supplies most of the liquidity and
   random-walks the price on its own.
-* :class:`InformedTrader` — trades with immediate-or-cancel orders when the
+* [`InformedTrader`][microbook.sim.InformedTrader] — trades with immediate-or-cancel orders when the
   book is mispriced relative to the fundamental by more than a threshold. It
   drags the book toward the fundamental and is the source of **adverse
   selection** for liquidity providers.
-* :class:`MetaorderTrader` — uninformed institutions splitting large orders
+* [`MetaorderTrader`][microbook.sim.MetaorderTrader] — uninformed institutions splitting large orders
   (Pareto-distributed sizes) into child market orders. Order splitting is the
   mechanism behind the long memory of trade signs (Lillo, Mike & Farmer 2005)
   and produces the metaorders used to measure price impact.
-* :class:`HawkesProcess` — optional self-exciting arrivals for the noise
+* [`HawkesProcess`][microbook.sim.HawkesProcess] — optional self-exciting arrivals for the noise
   traders' market orders, which cluster activity and hence volatility.
 
 Every agent draws from private RNG streams seeded from a run seed, and arrival
@@ -130,7 +130,9 @@ class HawkesConfig:
     """
 
     branching: float = 0.8
+    """Expected number of extra orders each order triggers; must be in [0, 1)."""
     timescales: tuple[float, ...] = (10.0, 100.0, 1_000.0)
+    """Decay times of the kernel's exponential components, in steps."""
 
 
 class HawkesProcess:
@@ -168,20 +170,26 @@ class HawkesProcess:
 
 @dataclass
 class NoiseConfig:
-    """Parameters of the :class:`NoiseTrader` population."""
+    """Parameters of the [`NoiseTrader`][microbook.sim.NoiseTrader] population."""
 
-    limit_rate: float = 2.0  # expected limit orders per time step
-    market_rate: float = 0.15  # expected market orders per time step
-    cancel_prob: float = 0.02  # per-step cancellation probability of each resting order
+    limit_rate: float = 2.0
+    """Expected limit orders per time step."""
+    market_rate: float = 0.15
+    """Expected market orders per time step (the mean rate when `market_hawkes` is set)."""
+    cancel_prob: float = 0.02
+    """Per-step probability that each resting noise order is cancelled."""
     min_qty: int = 1
+    """Smallest order size."""
     max_qty: int = 10
-    # limit price = opposite touch -/+ (1 + Geometric) ticks, with this mean distance
+    """Largest order size."""
     mean_offset_ticks: float = 4.0
-    # initial book: this many levels per side around the fundamental
+    """Mean distance of a limit price from the opposite touch, in ticks (1 + a geometric draw)."""
     initial_levels: int = 10
+    """Price levels per side in the initial book, around the fundamental."""
     initial_qty: int = 15
-    # self-exciting market orders (None = Poisson arrivals at market_rate)
+    """Size of each initial order."""
     market_hawkes: HawkesConfig | None = None
+    """Self-exciting market orders; `None` gives Poisson arrivals at `market_rate`."""
 
 
 class _Pool:
@@ -328,15 +336,20 @@ class NoiseTrader(Strategy):
 
 @dataclass
 class InformedConfig:
-    """Parameters of :class:`InformedTrader`."""
+    """Parameters of [`InformedTrader`][microbook.sim.InformedTrader]."""
 
-    rate: float = 0.4  # expected arrivals per time step
+    rate: float = 0.4
+    """Expected arrivals per time step."""
     qty: int = 5
-    threshold_ticks: float = 1.0  # minimum edge vs the fundamental before trading
-    # extra shares per tick of mispricing beyond the threshold (0 = fixed size);
-    # arbitrage capital that scales with the opportunity closes large gaps fast
+    """Base order size."""
+    threshold_ticks: float = 1.0
+    """Minimum mispricing against the fundamental before trading, in ticks. The trader also keeps this edge on its
+    limit price."""
     qty_per_tick: float = 0.0
+    """Extra shares per tick of mispricing beyond the threshold (0 = fixed size). Arbitrage capital that scales
+    with the opportunity closes large gaps fast."""
     max_qty: int = 1_000
+    """Cap on the order size."""
 
 
 class InformedTrader(Strategy):
@@ -402,11 +415,17 @@ class MetaorderConfig:
     """
 
     rate: float = 0.01
+    """Expected new metaorders per step."""
     size_alpha: float = 1.5
+    """Pareto tail exponent of metaorder sizes. Values in (1, 2) give long memory in order signs."""
     min_size: int = 10
+    """Smallest metaorder, in shares."""
     max_size: int = 10_000
+    """Largest metaorder, in shares."""
     child_qty: int = 5
+    """Shares per child market order."""
     child_rate: float = 0.1
+    """Probability per step that an active metaorder sends a child order, in (0, 1]."""
 
 
 @dataclass
@@ -419,10 +438,10 @@ class _Meta:
 
 
 class MetaorderTrader(Strategy):
-    """Background population executing metaorders (see :class:`MetaorderConfig`).
+    """Background population executing metaorders (see [`MetaorderConfig`][microbook.sim.MetaorderConfig]).
 
     Completed metaorders are logged in ``completed`` as
-    :class:`~microbook.stylized.MetaorderRecord` (side, size, start, end), the
+    [`MetaorderRecord`][microbook.stylized.MetaorderRecord] (side, size, start, end), the
     data needed to measure price impact. All draws are state-independent, so
     the flow is identical across strategy variants (common random numbers).
     """

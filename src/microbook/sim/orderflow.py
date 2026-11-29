@@ -1,10 +1,10 @@
 """Pre-generated (open-loop) order flow.
 
-``PoissonOrderFlow`` produces a fixed stream of orders around a *constant*
-reference price. Because it never reacts to the book, prices cannot move; it
-is useful for controlled matching/attribution tests. For a market with price
-discovery and adverse selection use the closed-loop agents in
-:mod:`microbook.sim.agents` (see :func:`microbook.sim.scenarios.build_market`).
+[`PoissonOrderFlow`][microbook.sim.PoissonOrderFlow] produces a fixed stream of
+orders around a *constant* reference price. Because it never reacts to the book,
+prices cannot move; it is useful for controlled matching/attribution tests. For a
+market with price discovery and adverse selection use the closed-loop agents
+assembled by [`build_market()`][microbook.sim.build_market].
 """
 
 from __future__ import annotations
@@ -18,19 +18,22 @@ from microbook import Order, Side
 
 @dataclass
 class FlowConfig:
-    """Parameters of :class:`PoissonOrderFlow`."""
+    """Parameters of [`PoissonOrderFlow`][microbook.sim.PoissonOrderFlow]."""
 
     seed: int = 7
-    # average orders per 100 time units (at most one order per unit)
+    """Seed of the order stream."""
     intensity_per_100: float = 20.0
-    # order sizes
+    """Average orders per 100 time units (at most one order per unit)."""
     min_qty: int = 1
+    """Smallest order size (sizes are uniform)."""
     max_qty: int = 10
-    # price placement around a reference mid
+    """Largest order size."""
     tick: float = 1.0
+    """Price step between placement levels."""
     max_ticks_away: int = 5
-    # probability an order is a market order
+    """Limit prices are 1 to this many `tick`s from the reference mid."""
     p_market: float = 0.05
+    """Probability that an order is a market order."""
 
 
 class PoissonOrderFlow:

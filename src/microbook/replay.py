@@ -7,12 +7,13 @@ levels after each message.
 
 Replaying a day does two things:
 
-* **Reconstruction.** :func:`check_reconstruction` rebuilds the book message by
+* **Reconstruction.** [`check_reconstruction()`][microbook.replay.check_reconstruction] rebuilds the book message by
   message and compares it with the exchange's own snapshots. It is a direct
   test of the engine's price-time priority against real exchange behaviour.
-* **Strategy backtests.** :func:`build_replay` puts a :class:`HistoricalFlow`
-  agent into a :class:`~microbook.sim.MarketSimulator`, so any
-  :class:`~microbook.sim.Strategy` (with its latency, timers and analytics) can
+* **Strategy backtests.** [`build_replay()`][microbook.replay.build_replay] puts a
+  [`HistoricalFlow`][microbook.replay.HistoricalFlow] agent into a
+  [`MarketSimulator`][microbook.sim.MarketSimulator], so any
+  [`Strategy`][microbook.sim.Strategy] (with its latency, timers and analytics) can
   trade against the historical order flow.
 
 How messages become book operations
@@ -53,7 +54,7 @@ With these rules a passive strategy whose orders are small next to the
 historical ones leaves the recorded book exactly as it was (tested). The
 replay becomes counterfactual when a strategy takes liquidity, or when its
 quote swallows a whole incoming order, which then never rests; the
-``stats`` of :class:`HistoricalFlow` count both (``unfilled_execution_qty``,
+``stats`` of [`HistoricalFlow`][microbook.replay.HistoricalFlow] count both (``unfilled_execution_qty``,
 ``rejected``).
 """
 
@@ -117,19 +118,27 @@ class MessageType(IntEnum):
 class Message(NamedTuple):
     """One row of a LOBSTER message file."""
 
-    time: float  # seconds after midnight
-    kind: int  # MessageType
+    time: float
+    """Seconds after midnight."""
+    kind: int
+    """Event type, a `MessageType` value."""
     order_id: int
+    """Exchange order id."""
     size: int
-    price: float  # dollars
-    direction: int  # +1 buy limit order, -1 sell limit order (for executions: the resting order's side)
+    """Shares."""
+    price: float
+    """Price, in dollars."""
+    direction: int
+    """+1 for a buy limit order, -1 for a sell; for an execution, the side of the resting order."""
 
 
 class BookSnapshot(NamedTuple):
     """Visible price levels, best first, as ``(price, size)``."""
 
     bids: tuple[tuple[float, int], ...]
+    """Bid levels, best first, as `(price, size)`."""
     asks: tuple[tuple[float, int], ...]
+    """Ask levels, best first, as `(price, size)`."""
 
 
 @dataclass(frozen=True)
@@ -137,8 +146,11 @@ class LobsterDay:
     """A replayable day: the book before ``messages[0]`` and the book after each message."""
 
     messages: list[Message]
+    """The day's messages, in order."""
     initial_book: BookSnapshot
+    """The book before the first message."""
     snapshots: list[BookSnapshot]
+    """The book after each message: `snapshots[i]` follows `messages[i]`."""
 
     @property
     def levels(self) -> int:
@@ -197,7 +209,7 @@ def load_lobster(
     price_scale: float = PRICE_SCALE,
     max_messages: int | None = None,
 ) -> LobsterDay:
-    """Load a LOBSTER message/orderbook pair as a :class:`LobsterDay`.
+    """Load a LOBSTER message/orderbook pair as a [`LobsterDay`][microbook.replay.LobsterDay].
 
     The book after the first message seeds the replay, which then starts at
     the second message (the orders resting at the open are not in the file).
@@ -244,7 +256,7 @@ def write_lobster(
 
 
 class HistoricalFlow(Strategy):
-    """Replays historical messages into a :class:`~microbook.sim.MarketSimulator`.
+    """Replays historical messages into a [`MarketSimulator`][microbook.sim.MarketSimulator].
 
     Message times map onto the integer clock as
     ``1 + round((time - first_time) / time_unit)`` (``time_unit`` in seconds,
@@ -406,10 +418,12 @@ class HistoricalFlow(Strategy):
 
 @dataclass
 class Replay:
-    """A simulator wired to replay one day (see :func:`build_replay`)."""
+    """A simulator wired to replay one day (see [`build_replay()`][microbook.replay.build_replay])."""
 
     sim: MarketSimulator
+    """The simulator, holding the historical flow and your strategies."""
     flow: HistoricalFlow
+    """The agent that replays the historical messages."""
 
     def run(self, until: int | None = None) -> MarketSimulator:
         """Run to ``until`` (default: the last message)."""
@@ -451,12 +465,19 @@ class ReconstructionReport:
     """How closely the replayed book tracks the recorded snapshots."""
 
     messages: int
+    """Number of messages replayed."""
     levels: int
-    top_of_book_match: float  # fraction of messages after which best bid and ask (price, size) match
-    depth_match: float  # fraction after which all ``levels`` levels on both sides match
-    first_mismatch: int | None  # index of the first message whose snapshot differs
+    """Price levels per side compared."""
+    top_of_book_match: float
+    """Fraction of messages after which the best bid and ask (price and size) match."""
+    depth_match: float
+    """Fraction of messages after which all `levels` levels on both sides match."""
+    first_mismatch: int | None
+    """Index of the first message whose snapshot differs; `None` if all match."""
     rejected: int
+    """Messages the engine rejected."""
     unfilled_execution_qty: int
+    """Shares of historical executions that found less resting quantity than recorded."""
 
 
 def _apply(lob: LimitOrderBook, a: Action) -> ExecutionReport | None:
@@ -531,7 +552,8 @@ def synthetic_day(
 
     Useful for trying the replay pipeline without licensed data, and as a test
     oracle: the generator keeps its own order queues (it does not use
-    :class:`~microbook.LimitOrderBook`), so :func:`check_reconstruction` on its
+    [`LimitOrderBook`][microbook.LimitOrderBook]), so
+    [`check_reconstruction()`][microbook.replay.check_reconstruction] on its
     output must match exactly. Orders rest at the open on the first ``levels``
     levels and are not in the message stream, like a real file that starts
     mid-session.

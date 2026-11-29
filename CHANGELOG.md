@@ -10,6 +10,11 @@
 - `microbook.sim` now exports `FlowConfig`, `PoissonOrderFlow`, `imbalance`, `inventory_stats`, `max_drawdown` and `mid_at`, which were reachable only through submodules. `microbook.replay` exports `PRICE_SCALE`.
 - `__all__` in `microbook.book`, `microbook.order` and `microbook.types`.
 - A stability policy (README, "Stability and versioning"): SemVer from 1.0, a definition of the public API, deprecation rules and a reproducibility promise.
+- A documentation site (MkDocs Material, `pip install -e ".[docs]"`, `mkdocs serve`) with an API reference
+  generated from the docstrings. CI builds it with `--strict`, so a broken link or cross-reference fails the build,
+  and `tests/test_docs.py` checks that the reference lists every public name.
+- Docstrings on every field of the public dataclasses and named tuples (configs, records, results), so the
+  reference documents every setting. Cross-references in docstrings now use Markdown links instead of Sphinx roles.
 - `tests/test_public_api.py` pins every public name and checks each one is documented. Golden digests of two seeded runs (`tests/test_sim_determinism.py`) check that results are identical on every supported Python and on the compiled build.
 
 ### Deprecated

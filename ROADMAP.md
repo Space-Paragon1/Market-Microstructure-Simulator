@@ -119,7 +119,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 11 — Documentation site
 
-- [ ] **11.1** MkDocs (Material) with an API reference generated from the docstrings.
+- [x] **11.1** MkDocs (Material) with an API reference generated from the docstrings.
       Acceptance: `mkdocs build --strict` runs in CI.
 - [ ] **11.2** Getting started: installation, quickstart, your first strategy.
 - [ ] **11.3** Concepts: matching-engine semantics, simulator time and latency, the
@@ -171,3 +171,5 @@ Ideas kept out of the 1.0 scope on purpose:
 - Execution algorithms beyond TWAP: VWAP, POV, Almgren–Chriss
 - Reinforcement-learning baselines with Stable-Baselines3
 - Prebuilt native wheels
+- Move the docs from Material for MkDocs, which reaches end of life on 5 May 2027,
+  to its successor Zensical, which reads the same `mkdocs.yml`

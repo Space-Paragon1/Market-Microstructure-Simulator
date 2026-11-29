@@ -21,14 +21,23 @@ class Portfolio:
     """
 
     cash: float = 0.0
+    """Cash balance."""
     position: int = 0
-    avg_cost: float = 0.0  # average entry price of the open position
-    realized_pnl: float = 0.0  # gross of fees
-    fees_paid: float = 0.0  # net of rebates
+    """Signed position, in shares."""
+    avg_cost: float = 0.0
+    """Average entry price of the open position."""
+    realized_pnl: float = 0.0
+    """Realized PnL, gross of fees."""
+    fees_paid: float = 0.0
+    """Fees paid, net of rebates."""
     maker_fee: float = 0.0
+    """Fee per share on maker fills; negative for a rebate."""
     taker_fee: float = 0.0
-    volume: int = 0  # shares traded
+    """Fee per share on taker fills."""
+    volume: int = 0
+    """Shares traded."""
     initial_cash: float = field(default=0.0, init=False)
+    """Cash at construction: the baseline of total PnL."""
 
     def __post_init__(self) -> None:
         self.initial_cash = self.cash

@@ -25,10 +25,17 @@ class Event:
     global scheduling sequence, which makes ties deterministic (FIFO)."""
 
     time: int
+    """When the event fires."""
     seq: int
+    """Global scheduling sequence number. It breaks ties at equal `time` in FIFO order."""
     etype: EventType = field(compare=False)
+    """Kind of event."""
 
     order: Order | None = field(default=None, compare=False)
+    """The order, for `SUBMIT`."""
     order_id: str | None = field(default=None, compare=False)
-    modify: dict[str, Any] | None = field(default=None, compare=False)  # new_price / new_qty
-    owner: int | None = field(default=None, compare=False)  # index of the originating strategy
+    """Target order id, for `CANCEL` and `MODIFY`."""
+    modify: dict[str, Any] | None = field(default=None, compare=False)
+    """`new_price` and/or `new_qty`, for `MODIFY`."""
+    owner: int | None = field(default=None, compare=False)
+    """Index of the strategy that sent the event; `None` for events scheduled directly."""

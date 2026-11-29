@@ -1,4 +1,4 @@
-"""Event-driven simulation, strategies and analytics built on :mod:`microbook`."""
+"""Event-driven simulation, strategies and analytics built on the `microbook` matching engine."""
 
 from .agents import (
     FundamentalValue,

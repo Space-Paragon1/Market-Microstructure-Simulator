@@ -41,7 +41,7 @@ class TimeInForce(str, Enum):
 
 
 class OrderStatus(str, Enum):
-    """Outcome of one order message, as reported in an :class:`ExecutionReport`."""
+    """Outcome of one order message, as reported in an [`ExecutionReport`][microbook.ExecutionReport]."""
 
     NEW = "NEW"  # resting, no fills on this message
     PARTIALLY_FILLED = "PARTIALLY_FILLED"  # some fills, remainder resting
@@ -68,23 +68,36 @@ class Fill(NamedTuple):
     """
 
     taker_order_id: str
+    """Id of the incoming (aggressing) order."""
     maker_order_id: str
+    """Id of the resting order it traded against."""
     price: float
+    """Execution price: the resting order's price."""
     qty: int
+    """Shares traded."""
     aggressor_side: Side | None = None
+    """Side of the taker; `None` for fills built outside the book."""
     ts: int = 0
+    """Timestamp of the taker order (the simulator stamps orders with their arrival time)."""
 
 
 class ExecutionReport(NamedTuple):
     """Outcome of a single message (submit or modify) sent to the book."""
 
     order_id: str
+    """Id of the order the message was about."""
     status: OrderStatus
+    """Status of the order after the message."""
     fills: tuple[Fill, ...] = ()
-    resting_qty: int = 0  # quantity left on the book after this message
-    canceled_qty: int = 0  # quantity removed without trading (IOC/FOK/market/STP)
-    stp_canceled: tuple[str, ...] = ()  # resting order ids removed by self-trade prevention
-    reason: str | None = None  # populated for REJECTED
+    """Fills the message produced, in execution order."""
+    resting_qty: int = 0
+    """Quantity left on the book after the message."""
+    canceled_qty: int = 0
+    """Quantity removed without trading (IOC or FOK remainder, unfilled market order, self-trade prevention)."""
+    stp_canceled: tuple[str, ...] = ()
+    """Ids of resting orders removed by self-trade prevention."""
+    reason: str | None = None
+    """Why the message was rejected; `None` unless `status` is `REJECTED`."""
 
     @property
     def accepted(self) -> bool:

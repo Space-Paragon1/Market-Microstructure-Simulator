@@ -12,11 +12,17 @@ class FillRecord(NamedTuple):
     """One fill from a strategy's point of view (kept for post-trade analysis such as markouts)."""
 
     time: int | None
+    """Simulation time of the fill; `None` if it was not recorded."""
     side: Side
+    """This strategy's side of the trade."""
     price: float
+    """Execution price."""
     qty: int
+    """Shares traded."""
     is_maker: bool
-    mid: float | None  # midprice just before the trade
+    """Whether this strategy's order was resting."""
+    mid: float | None
+    """Midprice just before the trade; `None` if the book was one-sided."""
 
 
 class ExecutionMetrics:

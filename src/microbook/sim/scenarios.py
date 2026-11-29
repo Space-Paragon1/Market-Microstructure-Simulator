@@ -28,23 +28,37 @@ class MarketConfig:
     """A noise + informed-flow market around a latent random-walk fundamental.
 
     The defaults are the simple v0.2 market (Poisson flow, fixed-size informed
-    trades). :meth:`realistic` returns the calibrated preset that reproduces
+    trades). [`realistic()`][microbook.sim.MarketConfig.realistic] returns the calibrated preset that reproduces
     the stylized facts of real markets (see ``examples/stylized_facts.py``).
     """
 
     seed: int = 0
+    """Seed of the fundamental path and of every background agent's random stream."""
     tick_size: float = 0.01
+    """Tick size of the book."""
     start_price: float = 100.0
-    fundamental_vol: float = 0.005  # per time step, in price units
+    """Initial fundamental value."""
+    fundamental_vol: float = 0.005
+    """Standard deviation of the fundamental's change per step, in price units (on average, with stochastic
+    volatility)."""
     jump_rate: float = 0.0
+    """Probability of a fundamental jump per step."""
     jump_size: float = 0.0
-    vol_of_vol: float = 0.0  # > 0: stochastic volatility (see FundamentalValue)
+    """Size of each jump, up or down with equal probability, in price units."""
+    vol_of_vol: float = 0.0
+    """Volatility of log-volatility. Above 0, the fundamental's volatility is stochastic."""
     vol_persistence: float = 0.999
+    """Per-step persistence of log-volatility (its AR(1) coefficient)."""
     noise: NoiseConfig = field(default_factory=NoiseConfig)
+    """The noise-trader population."""
     informed: InformedConfig | None = field(default_factory=InformedConfig)
+    """The informed trader; `None` for none."""
     metaorders: MetaorderConfig | None = None
+    """Institutional metaorder flow; `None` for none."""
     snapshot_every: int = 10
+    """Time between `SNAPSHOT` events, which sample the book and PnL and call every strategy's `on_tick`."""
     record_snapshots: bool = False
+    """Keep an L2 snapshot for every `SNAPSHOT` (memory-heavy on long runs)."""
 
     @classmethod
     def realistic(cls, seed: int = 0, **overrides: Any) -> MarketConfig:
@@ -83,8 +97,11 @@ class Market:
     """A built market: the simulator, the fundamental value and the background agents' names."""
 
     sim: MarketSimulator
+    """The simulator, holding the background agents and your strategies."""
     fundamental: FundamentalValue
-    background: list[str]  # names of the background agents
+    """The latent value the agents trade around."""
+    background: list[str]
+    """Names of the background agents."""
 
     def run(self, until: int) -> MarketSimulator:
         """Run the simulation up to time ``until`` and return the simulator."""

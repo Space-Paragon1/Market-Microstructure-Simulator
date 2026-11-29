@@ -1,7 +1,7 @@
 """Strategy interface and the baseline strategies.
 
 A strategy never touches the book directly. Its hooks receive a read-only view
-of the book and return :class:`Action` objects; the simulator delivers order
+of the book and return [`Action`][microbook.sim.Action] objects; the simulator delivers order
 messages after the strategy's ``latency`` and attributes the resulting fills
 back to it.
 """
@@ -23,8 +23,11 @@ class Action:
     """A request from a strategy: an order message or a timer."""
 
     time: int
+    """Decision time. An order message reaches the book `latency` later; a timer fires at this time."""
     etype: EventType
+    """`SUBMIT`, `CANCEL`, `MODIFY` or `TIMER`."""
     kwargs: dict[str, Any] = field(default_factory=dict)
+    """Event fields of the message (`order`, `order_id` or `modify`), filled in by the constructors."""
 
     @classmethod
     def submit(cls, order: Order, time: int) -> Action:
@@ -38,7 +41,10 @@ class Action:
 
     @classmethod
     def modify(cls, order_id: str, time: int, *, new_price: float | None = None, new_qty: int | None = None) -> Action:
-        """Change a resting order's price and/or quantity (see :meth:`LimitOrderBook.modify`)."""
+        """Change a resting order's price and/or quantity.
+
+        See [`LimitOrderBook.modify()`][microbook.LimitOrderBook.modify].
+        """
         mod: dict[str, Any] = {}
         if new_price is not None:
             mod["new_price"] = new_price
@@ -49,12 +55,12 @@ class Action:
     @classmethod
     def reduce(cls, order_id: str, time: int, qty: int) -> Action:
         """Partial cancel of ``qty`` shares, resolved when the message reaches the book
-        (see :meth:`LimitOrderBook.reduce`); keeps queue priority."""
+        (see [`LimitOrderBook.reduce()`][microbook.LimitOrderBook.reduce]); keeps queue priority."""
         return cls(time, EventType.MODIFY, {"order_id": order_id, "modify": {"reduce_by": qty}})
 
     @classmethod
     def timer(cls, time: int) -> Action:
-        """Wake this strategy's :meth:`Strategy.on_timer` at ``time``."""
+        """Wake this strategy's [`Strategy.on_timer()`][microbook.sim.Strategy.on_timer] at ``time``."""
         return cls(time, EventType.TIMER)
 
 
@@ -79,6 +85,7 @@ class Strategy:
     """
 
     same_time_timers: bool = False
+    """Allow timers at the current time; they fire after everything already queued for that time."""
 
     def __init__(self, name: str, portfolio: Portfolio | None = None, *, latency: int = 0) -> None:
         if latency < 0:
@@ -108,11 +115,13 @@ class Strategy:
         return []
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
-        """Called on a timer this strategy scheduled with :meth:`Action.timer`."""
+        """Called on a timer this strategy scheduled with [`Action.timer()`][microbook.sim.Action.timer]."""
         return []
 
     def on_fill(self, now: int, fill: Fill, side: Side, is_maker: bool, lob: LimitOrderBook) -> list[Action]:
-        """Called for each fill of one of this strategy's orders, before :meth:`on_report`.
+        """Called for each fill of one of this strategy's orders.
+
+        Runs before [`on_report()`][microbook.sim.Strategy.on_report] for the same message.
 
         ``side`` is this strategy's side of the trade and ``is_maker`` whether its order was resting.
         """
@@ -129,7 +138,7 @@ class Strategy:
 class TwoSidedQuoter(Strategy):
     """Base class for market makers that keep at most one bid and one ask.
 
-    Subclasses implement :meth:`compute_quotes`. Quote management rules:
+    Subclasses implement [`compute_quotes()`][microbook.sim.TwoSidedQuoter.compute_quotes]. Quote management rules:
 
     * prices are rounded *passively* onto the book's grid (bids down, asks up);
     * quotes never cross the opposite touch: they are slid to one tick behind
@@ -160,7 +169,10 @@ class TwoSidedQuoter(Strategy):
         raise NotImplementedError
 
     def on_tick(self, now: int, lob: LimitOrderBook) -> list[Action]:
-        """Requote from :meth:`compute_quotes` at most once every ``tick_interval``."""
+        """Requote at most once every ``tick_interval``.
+
+        Quotes come from [`compute_quotes()`][microbook.sim.TwoSidedQuoter.compute_quotes].
+        """
         if now - self._last_quote_t < self.tick_interval:
             return []
         quotes = self.compute_quotes(now, lob)

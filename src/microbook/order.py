@@ -24,14 +24,23 @@ class Order:
     """
 
     order_id: str
+    """Unique id. The book rejects an id that is already live."""
     side: Side
+    """`BUY` or `SELL`."""
     price: float | None
+    """Limit price, on the book's tick grid; `None` for market orders."""
     qty: int
+    """Open quantity. The book decrements it as the order trades."""
     ts: int = 0
+    """Informational timestamp. Queue priority comes from arrival order at the book."""
     order_type: OrderType = OrderType.LIMIT
+    """`LIMIT` or `MARKET`."""
     tif: TimeInForce = TimeInForce.GTC
+    """Time in force: `GTC` rests the remainder, `IOC` cancels it, `FOK` fills completely or not at all."""
     post_only: bool = False
+    """Reject the order instead of letting it take liquidity."""
     owner: str | None = None
+    """Participant id for self-trade prevention; `None` is never treated as a self-trade."""
 
     def __post_init__(self) -> None:
         if self.qty <= 0:

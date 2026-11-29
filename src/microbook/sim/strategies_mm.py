@@ -16,26 +16,35 @@ Quotes = tuple[float | None, float | None, int, int]
 
 @dataclass
 class AdaptiveConfig:
-    """Parameters of :class:`AdaptiveMarketMaker`."""
+    """Parameters of [`AdaptiveMarketMaker`][microbook.sim.AdaptiveMarketMaker]."""
 
-    tick_size: float | None = None  # quoting unit; None = the book's tick
+    tick_size: float | None = None
+    """Quoting unit, in price; `None` uses the book's tick. The other `*_ticks` and `*_k` settings are in this unit."""
     base_half_spread_ticks: float = 1.0
+    """Half-spread before volatility widening."""
     size: int = 5
+    """Shares quoted on each side."""
     tick_interval: int = 10
+    """Minimum time between requotes."""
     latency: int = 0
+    """Order-entry latency, in time units."""
 
-    # inventory control
     inv_target: int = 0
-    inv_limit: int = 25  # stop quoting the side that would grow |inventory| beyond this
-    inv_k: float = 0.08  # ticks of quote shift per share of inventory error
+    """Inventory the quotes skew toward."""
+    inv_limit: int = 25
+    """Stop quoting the side that would take |inventory| beyond this many shares."""
+    inv_k: float = 0.08
+    """Quote shift per share of inventory away from `inv_target`."""
     max_skew_ticks: float = 6.0
+    """Cap on the combined inventory and imbalance shift."""
 
-    # volatility control: widen by vol_k * (mean |mid change| per refresh)
     vol_window: int = 30
+    """Refreshes in the volatility estimate (mean absolute mid change per refresh)."""
     vol_k: float = 3.0
+    """Half-spread widening per unit of the volatility estimate."""
 
-    # order-book imbalance leaning (ticks of shift at full imbalance)
     imb_k: float = 2.0
+    """Shift toward the heavier side of the top-3 book at full imbalance."""
 
 
 class AdaptiveMarketMaker(TwoSidedQuoter):
@@ -88,21 +97,31 @@ class AdaptiveMarketMaker(TwoSidedQuoter):
 
 @dataclass
 class AvellanedaStoikovConfig:
-    """Parameters of :class:`AvellanedaStoikovMarketMaker`."""
+    """Parameters of [`AvellanedaStoikovMarketMaker`][microbook.sim.AvellanedaStoikovMarketMaker]."""
 
-    gamma: float = 0.1  # risk aversion
-    k: float = 100.0  # fill-intensity decay: lambda(delta) = A * exp(-k * delta), delta in price units
-    horizon: int = 10_000  # terminal time T
-    # If set, use this constant time-to-horizon instead of T - t (the stationary
-    # "rolling horizon" variant common in practice: the skew does not fade).
+    gamma: float = 0.1
+    """Risk aversion γ."""
+    k: float = 100.0
+    """Fill-intensity decay: λ(δ) = A·exp(−kδ), with δ in price units."""
+    horizon: int = 10_000
+    """Terminal time T of the finite-horizon form."""
     rolling_tau: int | None = None
-    sigma: float | None = None  # mid volatility per sqrt(time unit); None = estimate online
-    vol_window: int = 50  # mid samples used by the online estimator
+    """If set, a constant time to horizon τ used instead of T − t: the stationary "rolling horizon" variant, whose
+    skew does not fade."""
+    sigma: float | None = None
+    """Mid volatility per √(time unit); `None` estimates it online from sampled mids."""
+    vol_window: int = 50
+    """Mid samples in the online volatility estimate."""
     size: int = 5
+    """Shares quoted on each side."""
     tick_interval: int = 10
+    """Minimum time between requotes."""
     inv_limit: int = 50
+    """Stop quoting the side that would take |inventory| beyond this many shares."""
     min_half_spread_ticks: float = 0.5
+    """Lower bound on the half-spread, in ticks."""
     latency: int = 0
+    """Order-entry latency, in time units."""
 
 
 class AvellanedaStoikovMarketMaker(TwoSidedQuoter):

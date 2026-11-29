@@ -444,10 +444,12 @@ python benchmarks/bench_book.py                                # engine benchmar
 
 ## Stability and versioning
 
+<!-- --8<-- [start:stability] -->
 From 1.0.0, microbook follows [Semantic Versioning](https://semver.org): a patch
 release fixes bugs, a minor release adds features, and only a major release removes
 or changes public API. Until 1.0.0, a minor release may break the API, and every
-break is listed in [CHANGELOG.md](CHANGELOG.md) with what to use instead.
+break is listed in the [changelog](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/blob/main/CHANGELOG.md)
+with what to use instead.
 
 **The public API** is every name in `__all__` of `microbook`, `microbook.sim`,
 `microbook.stylized`, `microbook.replay` and `microbook.rl`, together with the
@@ -475,6 +477,7 @@ from different minor versions are therefore not guaranteed to match.
 **Python versions.** The supported CPython versions are the ones tested in CI and
 listed in the package classifiers. Support for a version is dropped only in a minor
 release, with a changelog note.
+<!-- --8<-- [end:stability] -->
 
 ## Limitations
 

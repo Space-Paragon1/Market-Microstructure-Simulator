@@ -25,9 +25,13 @@ class TimeSeries:
     """Book state sampled on every SNAPSHOT: midprice, spread and top-3 imbalance."""
 
     t: list[int] = field(default_factory=list)
+    """Sample times."""
     mid: list[float] = field(default_factory=list)
+    """Midprice; NaN while the book is one-sided."""
     spread: list[float] = field(default_factory=list)
+    """Best ask minus best bid; NaN while the book is one-sided."""
     imbalance: list[float] = field(default_factory=list)
+    """Top-3 depth imbalance in [-1, 1]; NaN for an empty book."""
 
     def record(self, now: int, lob: LimitOrderBook) -> None:
         """Append the current mid, spread and top-3 imbalance (NaN where undefined)."""
@@ -45,13 +49,13 @@ class TimeSeries:
 
     @property
     def spr(self) -> list[float]:
-        """Deprecated alias of :attr:`spread` (removed in 2.0)."""
+        """Deprecated alias of [`spread`][microbook.sim.TimeSeries.spread] (removed in 2.0)."""
         warnings.warn("TimeSeries.spr is deprecated; use TimeSeries.spread", DeprecationWarning, stacklevel=2)
         return self.spread
 
     @property
     def imb(self) -> list[float]:
-        """Deprecated alias of :attr:`imbalance` (removed in 2.0)."""
+        """Deprecated alias of [`imbalance`][microbook.sim.TimeSeries.imbalance] (removed in 2.0)."""
         warnings.warn("TimeSeries.imb is deprecated; use TimeSeries.imbalance", DeprecationWarning, stacklevel=2)
         return self.imbalance
 

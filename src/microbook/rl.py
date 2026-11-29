@@ -2,8 +2,8 @@
 
 Install the optional dependency with ``pip install "microstructure-sim[rl]"``.
 
-:class:`MarketMakingEnv` puts one learning agent into the closed-loop market of
-:func:`~microbook.sim.build_market`. Every ``decision_interval`` time steps the
+[`MarketMakingEnv`][microbook.rl.MarketMakingEnv] puts one learning agent into the closed-loop market of
+[`build_market()`][microbook.sim.build_market]. Every ``decision_interval`` time steps the
 agent chooses where to quote; the market then runs until the next decision.
 
 Action
@@ -92,6 +92,7 @@ class MarketMakingEnv(gym.Env[Obs, Act]):
     """Gymnasium environment: quote in the closed-loop market (see module docstring)."""
 
     metadata: dict[str, Any] = {"render_modes": ["ansi"]}  # noqa: RUF012 (gymnasium declares it per instance)
+    """Gymnasium metadata: the supported render modes."""
 
     def __init__(
         self,

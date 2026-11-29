@@ -167,10 +167,14 @@ def power_law_fit(xs: Sequence[float], ys: Sequence[float]) -> tuple[float, floa
 class MetaorderRecord(NamedTuple):
     """A large order executed as a sequence of child orders."""
 
-    side: int  # +1 buy, -1 sell
+    side: int
+    """+1 for a buy metaorder, -1 for a sell."""
     qty: int
+    """Total size, in shares."""
     start: int
+    """Time the metaorder started."""
     end: int
+    """Time of its last child order."""
 
 
 def metaorder_impacts(
@@ -228,8 +232,9 @@ def impact_curve(
 ) -> tuple[list[tuple[float, float, int]], float, float]:
     """Average metaorder impact against size, and the fitted impact exponent.
 
-    Combines :func:`metaorder_impacts` and :func:`bin_impacts`. The square-root
-    law predicts ``impact / sigma ~ Y * (Q / V)^0.5`` with ``Y`` of order one.
+    Combines [`metaorder_impacts()`][microbook.stylized.metaorder_impacts] and
+    [`bin_impacts()`][microbook.stylized.bin_impacts]. The square-root law predicts
+    ``impact / sigma ~ Y * (Q / V)^0.5`` with ``Y`` of order one.
     """
     pts = metaorder_impacts(metaorders, mid_path, daily_volume=daily_volume, sigma=sigma)
     return bin_impacts(pts, n_bins)
@@ -240,17 +245,29 @@ class StylizedFacts:
     """Summary statistics of one run (or one replayed day)."""
 
     dt_short: int
+    """Short return horizon, in time steps."""
     dt_long: int
+    """Long return horizon, in time steps."""
     n_returns: int
+    """Number of `dt_short` returns."""
     kurtosis_short: float
+    """Excess kurtosis of `dt_short` returns."""
     kurtosis_long: float
+    """Excess kurtosis of `dt_long` returns."""
     hill_alpha: float
-    return_acf_1: float  # lag-1 autocorrelation of dt_short returns
-    abs_return_acf: dict[int, float]  # volatility clustering, lags in units of dt_short
+    """Hill estimate of the tail index of `dt_short` returns."""
+    return_acf_1: float
+    """Lag-1 autocorrelation of `dt_short` returns."""
+    abs_return_acf: dict[int, float]
+    """Autocorrelation of absolute `dt_short` returns (volatility clustering), by lag in units of `dt_short`."""
     n_trades: int
-    sign_acf: dict[int, float]  # lags in trades
-    sign_gamma: float  # fitted ACF(sign) ~ lag^-gamma
+    """Number of trades (aggressive orders) with a known side."""
+    sign_acf: dict[int, float]
+    """Autocorrelation of trade signs, by lag in trades."""
+    sign_gamma: float
+    """Fitted exponent γ in ACF(sign) ∝ lag^−γ."""
     sign_gamma_r2: float
+    """R² of that fit, on log-log axes."""
 
     def rows(self) -> dict[str, float]:
         """Flat ``{statistic: value}`` dict, convenient for tables."""

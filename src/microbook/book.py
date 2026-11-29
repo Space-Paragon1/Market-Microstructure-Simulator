@@ -132,9 +132,9 @@ class LimitOrderBook:
     Order entry
     -----------
     ``submit(order)`` is the primary entry point and returns an
-    :class:`ExecutionReport`; it never raises for business rejections.
+    [`ExecutionReport`][microbook.ExecutionReport]; it never raises for business rejections.
     ``place_limit`` / ``place_market`` are conveniences that return the list of
-    fills and raise :class:`OrderRejected` if the book refuses the order.
+    fills and raise [`OrderRejected`][microbook.OrderRejected] if the book refuses the order.
     """
 
     def __init__(self, tick_size: float = 0.01, *, stp: STPMode = STPMode.NONE) -> None:
