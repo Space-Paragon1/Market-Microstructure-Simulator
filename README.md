@@ -449,6 +449,8 @@ python benchmarks/bench_book.py                                # engine benchmar
 - Pure Python (optionally compiled with mypyc): fast enough for research loops
   (hundreds of thousands of messages per second), not a production matching engine.
 
+What is planned, and what is deliberately out of scope, is in [ROADMAP.md](ROADMAP.md).
+
 ## License
 
 MIT. For education and research; it does not connect to any market.
