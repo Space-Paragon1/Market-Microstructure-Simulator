@@ -22,6 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Office/Business :: Financial :: Investment",
     "Typing :: Typed",
 ]
@@ -37,6 +38,7 @@ dev = [
     "mypy>=1.10",
     "matplotlib>=3.7",
     "gymnasium>=1.0",
+    "pre-commit>=3",
 ]
 
 [project.urls]
@@ -77,6 +79,7 @@ source = ["microbook"]
 branch = true
 
 [tool.coverage.report]
+fail_under = 90  # branch coverage; currently ~95%
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "pragma: no cover"]

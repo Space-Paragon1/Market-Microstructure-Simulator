@@ -73,7 +73,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 7 — Tooling, packaging and demo ✅ (0.2–0.4)
 
-- [x] ruff, mypy `--strict`, CI on Python 3.10–3.13, Dependabot
+- [x] ruff, mypy `--strict`, CI on Python 3.10–3.13 (3.14 from 9.1), Dependabot
 - [x] Hatchling packaging with PEP 639 license metadata; changelog
 - [x] Release workflow: tag → build → PyPI (trusted publishing) → GitHub release
 - [x] Browser demo (Market Maker Playground, Pyodide) and its Pages workflow
@@ -82,10 +82,12 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 8 — Ship 0.4
 
-- [ ] **8.1** Enable GitHub Pages with GitHub Actions as the source.
-- [ ] **8.2** Push `main`; every CI job passes on GitHub, including the native-build
+- [ ] **8.1** *Needs you:* enable GitHub Pages (Settings → Pages → Source: GitHub
+      Actions). Enabling it through the API was blocked by a permission check.
+- [x] **8.2** Push `main`; every CI job passes on GitHub, including the native-build
       job, which has never run there.
-- [ ] **8.3** The playground is live at the Pages URL and runs a simulation.
+- [ ] **8.3** The playground is live at the Pages URL and runs a simulation. Waits
+      for 8.1; the workflow already builds and smoke-tests the site.
 - [ ] **8.4** *Needs you:* add a pending trusted publisher on pypi.org (project
       `microstructure-sim`, owner `Space-Paragon1`, repository
       `Market-Microstructure-Simulator`, workflow `release.yml`, environment `pypi`).
@@ -97,9 +99,9 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 - [ ] **9.1** Python 3.14 support. Acceptance: CI tests 3.10–3.14 (the demo already
       runs on 3.14 through Pyodide); classifiers and badge updated.
-- [ ] **9.2** Coverage floor. Acceptance: CI fails below 90% branch coverage
+- [x] **9.2** Coverage floor. Acceptance: CI fails below 90% branch coverage
       (currently 95%).
-- [ ] **9.3** pre-commit hooks for ruff lint and format. Acceptance:
+- [x] **9.3** pre-commit hooks for ruff lint and format. Acceptance:
       `pre-commit run --all-files` is clean.
 - [ ] **9.4** Docstrings on every public module, class, function and method.
       Acceptance: ruff's pydocstyle rules for missing docstrings pass on `src/`.

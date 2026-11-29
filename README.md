@@ -1,7 +1,7 @@
 # Market Microstructure Simulator
 
 [![CI](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
+![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)
 ![Typed](https://img.shields.io/badge/mypy-strict-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -429,6 +429,7 @@ tests/                    # 172 tests incl. model-based and property-based
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
+pre-commit install                               # ruff lint + format on every commit
 
 pytest --cov                                     # tests + coverage (95% branch)
 ruff check . && ruff format --check .            # lint / format

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Python 3.14 support: tested in CI (3.10–3.14), and the native build is tested on 3.10 and 3.14.
+- pre-commit hooks (ruff lint and format, YAML/TOML checks); `pre-commit` is in the `dev` extra.
+- A coverage floor: `pytest --cov` fails below 90% branch coverage.
+
 ## 0.4.0
 
 Replays historical data, adds a reinforcement-learning environment and a browser demo, and completes the realistic market: it now reproduces order-sign memory and square-root impact as well.
