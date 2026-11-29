@@ -28,14 +28,17 @@ class Action:
 
     @classmethod
     def submit(cls, order: Order, time: int) -> Action:
+        """Send ``order`` to the book at ``time`` (plus the strategy's latency)."""
         return cls(time, EventType.SUBMIT, {"order": order})
 
     @classmethod
     def cancel(cls, order_id: str, time: int) -> Action:
+        """Cancel the resting order ``order_id``."""
         return cls(time, EventType.CANCEL, {"order_id": order_id})
 
     @classmethod
     def modify(cls, order_id: str, time: int, *, new_price: float | None = None, new_qty: int | None = None) -> Action:
+        """Change a resting order's price and/or quantity (see :meth:`LimitOrderBook.modify`)."""
         mod: dict[str, Any] = {}
         if new_price is not None:
             mod["new_price"] = new_price
@@ -51,6 +54,7 @@ class Action:
 
     @classmethod
     def timer(cls, time: int) -> Action:
+        """Wake this strategy's :meth:`Strategy.on_timer` at ``time``."""
         return cls(time, EventType.TIMER)
 
 
@@ -96,18 +100,26 @@ class Strategy:
     # --- hooks -------------------------------------------------------------
 
     def on_start(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Called once when the simulation starts."""
         return []
 
     def on_tick(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Called on every ``SNAPSHOT`` event."""
         return []
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Called on a timer this strategy scheduled with :meth:`Action.timer`."""
         return []
 
     def on_fill(self, now: int, fill: Fill, side: Side, is_maker: bool, lob: LimitOrderBook) -> list[Action]:
+        """Called for each fill of one of this strategy's orders, before :meth:`on_report`.
+
+        ``side`` is this strategy's side of the trade and ``is_maker`` whether its order was resting.
+        """
         return []
 
     def on_report(self, now: int, report: ExecutionReport) -> list[Action]:
+        """Called with the execution report of each message this strategy sent."""
         return []
 
     def __repr__(self) -> str:
@@ -148,6 +160,7 @@ class TwoSidedQuoter(Strategy):
         raise NotImplementedError
 
     def on_tick(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Requote from :meth:`compute_quotes` at most once every ``tick_interval``."""
         if now - self._last_quote_t < self.tick_interval:
             return []
         quotes = self.compute_quotes(now, lob)
@@ -158,6 +171,7 @@ class TwoSidedQuoter(Strategy):
         return self.requote(now, lob, bid_px, ask_px, bid_qty, ask_qty)
 
     def on_report(self, now: int, report: ExecutionReport) -> list[Action]:
+        """Forget a quote the book rejected, so the next requote replaces it."""
         if report.status is OrderStatus.REJECTED:
             for side, q in self._quotes.items():
                 if q is not None and q[0] == report.order_id:
@@ -173,6 +187,11 @@ class TwoSidedQuoter(Strategy):
         bid_qty: int,
         ask_qty: int,
     ) -> list[Action]:
+        """Actions that move the quotes to ``bid_px`` / ``ask_px`` (``None`` pulls that side).
+
+        Prices are rounded passively and kept off the opposite touch; an unchanged quote
+        keeps its queue position.
+        """
         tick = lob.tick_size
         bb, ba = lob.best_bid(), lob.best_ask()
         if bid_px is not None:
@@ -194,6 +213,7 @@ class TwoSidedQuoter(Strategy):
         return actions
 
     def cancel_all(self, now: int) -> list[Action]:
+        """Cancel both quotes."""
         actions = []
         for side, q in self._quotes.items():
             if q is not None:
@@ -247,6 +267,7 @@ class MarketMaker(TwoSidedQuoter):
         self.inventory_skew_ticks = inventory_skew_ticks
 
     def compute_quotes(self, now: int, lob: LimitOrderBook) -> tuple[float | None, float | None, int, int] | None:
+        """Mid plus or minus the half-spread, shifted against any inventory."""
         mid = lob.midprice()
         if mid is None:
             return None
@@ -294,9 +315,11 @@ class TWAPExecutor(Strategy):
 
     @property
     def remaining(self) -> int:
+        """Shares not yet sent, or sent but returned unfilled."""
         return self.total_qty - self._sent
 
     def on_tick(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Send the next market-order slice when one is due."""
         if now < self.start or now > self.end:
             return []
         if now - self._last_t < self.tick_interval:
@@ -312,5 +335,6 @@ class TWAPExecutor(Strategy):
         return [Action.submit(Order.market(self.next_order_id(), self.side, qty, ts=now), now)]
 
     def on_report(self, now: int, report: ExecutionReport) -> list[Action]:
+        """Return the unfilled part of a market order to the schedule."""
         self._sent -= report.canceled_qty  # unfilled market remainder goes back on the schedule
         return []

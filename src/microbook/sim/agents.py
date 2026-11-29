@@ -96,6 +96,7 @@ class FundamentalValue:
         self._h = self._h_mean + self._h_sd * self._rng.gauss(0.0, 1.0) if vol_of_vol else self._h_mean
 
     def at(self, t: int) -> float:
+        """Fundamental value at time ``t``, generated on first request and then fixed."""
         if t < 0:
             raise ValueError("t must be >= 0")
         path, rng = self._path, self._rng
@@ -155,9 +156,11 @@ class HawkesProcess:
 
     @property
     def intensity(self) -> float:
+        """Expected number of arrivals in the next step."""
         return self.mu + sum(self._e)
 
     def step(self) -> int:
+        """Draw this step's number of arrivals and update the self-excitation."""
         n = poisson(self._rng, self.intensity)
         self._e = [(e + a * n) * d for e, a, d in zip(self._e, self._a, self._d, strict=True)]
         return n
@@ -165,6 +168,8 @@ class HawkesProcess:
 
 @dataclass
 class NoiseConfig:
+    """Parameters of the :class:`NoiseTrader` population."""
+
     limit_rate: float = 2.0  # expected limit orders per time step
     market_rate: float = 0.15  # expected market orders per time step
     cancel_prob: float = 0.02  # per-step cancellation probability of each resting order
@@ -265,6 +270,7 @@ class NoiseTrader(Strategy):
     # --- hooks ----------------------------------------------------------------
 
     def on_start(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Build the initial book: ``initial_levels`` levels per side around the fundamental."""
         v = self.fundamental.at(now)
         center = lob.to_ticks(lob.round_price(v, Side.BUY))
         actions: list[Action] = []
@@ -279,6 +285,7 @@ class NoiseTrader(Strategy):
         return actions
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """One step of noise flow: new limit orders, market orders and random cancellations."""
         cfg, rng = self.cfg, self._flow
         actions: list[Action] = []
 
@@ -312,6 +319,7 @@ class NoiseTrader(Strategy):
         return actions
 
     def on_fill(self, now: int, fill: Fill, side: Side, is_maker: bool, lob: LimitOrderBook) -> list[Action]:
+        """Stop tracking resting orders that have been filled completely."""
         oid = fill.maker_order_id
         if is_maker and oid in self._live and oid not in lob:
             self._live.drop(oid)  # fully filled
@@ -320,6 +328,8 @@ class NoiseTrader(Strategy):
 
 @dataclass
 class InformedConfig:
+    """Parameters of :class:`InformedTrader`."""
+
     rate: float = 0.4  # expected arrivals per time step
     qty: int = 5
     threshold_ticks: float = 1.0  # minimum edge vs the fundamental before trading
@@ -353,9 +363,11 @@ class InformedTrader(Strategy):
         self._rng = random.Random(f"{seed}/{name}/flow")
 
     def on_start(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Start the arrival clock (one wake-up per step)."""
         return [Action.timer(now + 1)]
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """On an arrival, trade if the book is mispriced by more than the threshold."""
         actions = [Action.timer(now + 1)]
         if poisson(self._rng, self.cfg.rate) == 0:
             return actions
@@ -435,9 +447,11 @@ class MetaorderTrader(Strategy):
         return min(c.max_size, int(c.min_size * (1 - u * (1 - tail)) ** (-1 / c.size_alpha)))
 
     def on_start(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Start the arrival clock (one wake-up per step)."""
         return [Action.timer(now + 1)]
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Start new metaorders, then send one child order for each active metaorder with probability ``child_rate``."""
         rng, cfg = self._rng, self.cfg
         for _ in range(poisson(rng, cfg.rate)):
             side = Side.BUY if rng.random() < 0.5 else Side.SELL

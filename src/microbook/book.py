@@ -186,20 +186,24 @@ class LimitOrderBook:
     # ------------------------------------------------------------------ #
 
     def best_bid(self) -> float | None:
+        """Highest bid price, or ``None`` if there are no bids."""
         keys = self._bids.keys
         return self.price_of(keys[-1]) if keys else None
 
     def best_ask(self) -> float | None:
+        """Lowest ask price, or ``None`` if there are no asks."""
         keys = self._asks.keys
         return self.price_of(-keys[-1]) if keys else None
 
     def midprice(self) -> float | None:
+        """Average of the best bid and best ask, or ``None`` if either side is empty."""
         b, a = self._bids.keys, self._asks.keys
         if not b or not a:
             return None
         return (self.price_of(b[-1]) + self.price_of(-a[-1])) / 2.0
 
     def spread(self) -> float | None:
+        """Best ask minus best bid, or ``None`` if either side is empty."""
         b, a = self.best_bid(), self.best_ask()
         if b is None or a is None:
             return None
@@ -216,6 +220,7 @@ class LimitOrderBook:
         return (b * qa + a * qb) / (qa + qb)
 
     def top_of_book(self) -> dict[str, float | None]:
+        """Best bid, best ask and mid in one dict (``None`` where undefined)."""
         return {"best_bid": self.best_bid(), "best_ask": self.best_ask(), "mid": self.midprice()}
 
     def depth(self, levels: int = 5) -> dict[str, list[tuple[float, int]]]:
@@ -231,6 +236,7 @@ class LimitOrderBook:
         return out
 
     def volume_at(self, side: Side, price: float) -> int:
+        """Total resting quantity at ``price`` on ``side`` (0 if none or off the tick grid)."""
         tick = self._tick_or_none(price)
         if tick is None:
             return 0
@@ -238,6 +244,10 @@ class LimitOrderBook:
         return book.qty.get(tick, 0)
 
     def get_order(self, order_id: str) -> Order | None:
+        """The resting order with this id, or ``None`` if it is not on the book.
+
+        This is the book's own object: treat it as read-only.
+        """
         entry = self._orders.get(order_id)
         return entry[0] if entry is not None else None
 

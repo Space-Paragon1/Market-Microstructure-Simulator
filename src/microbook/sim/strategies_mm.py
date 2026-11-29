@@ -16,6 +16,8 @@ Quotes = tuple[float | None, float | None, int, int]
 
 @dataclass
 class AdaptiveMMConfig:
+    """Parameters of :class:`AdaptiveMarketMaker`."""
+
     tick_size: float | None = None  # quoting unit; None = the book's tick
     base_half_spread_ticks: float = 1.0
     size: int = 5
@@ -63,6 +65,7 @@ class AdaptiveMarketMaker(TwoSidedQuoter):
         return sum(abs(b - a) for a, b in pairwise(h)) / (len(h) - 1)
 
     def compute_quotes(self, now: int, lob: LimitOrderBook) -> Quotes | None:
+        """Volatility-widened quotes around the mid, shifted against inventory and toward the heavier book side."""
         mid = lob.midprice()
         if mid is None:
             return None
@@ -85,6 +88,8 @@ class AdaptiveMarketMaker(TwoSidedQuoter):
 
 @dataclass
 class AvellanedaStoikovConfig:
+    """Parameters of :class:`AvellanedaStoikovMarketMaker`."""
+
     gamma: float = 0.1  # risk aversion
     k: float = 100.0  # fill-intensity decay: lambda(delta) = A * exp(-k * delta), delta in price units
     horizon: int = 10_000  # terminal time T
@@ -135,18 +140,22 @@ class AvellanedaStoikovMarketMaker(TwoSidedQuoter):
         return math.sqrt(sq / dt) if dt > 0 else None
 
     def tau(self, now: int) -> int:
+        """Time left to the horizon, ``T - t``, or the constant ``rolling_tau`` if set."""
         if self.cfg.rolling_tau is not None:
             return self.cfg.rolling_tau
         return max(self.cfg.horizon - now, 0)
 
     def reservation_price(self, mid: float, inventory: int, now: int, sigma: float) -> float:
+        """Reservation price ``r = mid - q * gamma * sigma^2 * tau``."""
         return mid - inventory * self.cfg.gamma * sigma**2 * self.tau(now)
 
     def optimal_spread(self, now: int, sigma: float) -> float:
+        """Optimal total spread ``gamma * sigma^2 * tau + (2 / gamma) * ln(1 + gamma / k)``."""
         g, k = self.cfg.gamma, self.cfg.k
         return g * sigma**2 * self.tau(now) + (2.0 / g) * math.log1p(g / k)
 
     def compute_quotes(self, now: int, lob: LimitOrderBook) -> Quotes | None:
+        """Quotes around the reservation price, at least ``min_half_spread_ticks`` from it on each side."""
         mid = lob.midprice()
         if mid is None:
             return None

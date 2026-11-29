@@ -1,3 +1,5 @@
+"""Events the simulator schedules on its heap."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -8,6 +10,8 @@ from microbook.order import Order
 
 
 class EventType(str, Enum):
+    """Kinds of simulator event."""
+
     SUBMIT = "SUBMIT"  # submit an order (limit or market)
     CANCEL = "CANCEL"  # cancel a resting order by id
     MODIFY = "MODIFY"  # amend a resting order (new_price / new_qty)

@@ -18,6 +18,8 @@ from microbook import Order, Side
 
 @dataclass
 class FlowConfig:
+    """Parameters of :class:`PoissonOrderFlow`."""
+
     seed: int = 7
     # average orders per 100 time units (at most one order per unit)
     intensity_per_100: float = 20.0
@@ -45,6 +47,10 @@ class PoissonOrderFlow:
         return f"o{self._oid:06d}"
 
     def iter_orders(self, *, start: int, end: int, ref_mid: float) -> Iterator[tuple[int, Order]]:
+        """Yield ``(time, order)`` for each arrival in ``[start, end]``.
+
+        Limit prices are 1 to ``max_ticks_away`` ticks from ``ref_mid``.
+        """
         p = min(1.0, self.cfg.intensity_per_100 / 100.0)
         rng = self.rng
         for t in range(start, end + 1):

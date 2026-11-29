@@ -1,3 +1,5 @@
+"""Position, cash and profit and loss of one participant."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -59,6 +61,7 @@ class Portfolio:
         self.volume += qty
 
     def unrealized_pnl(self, mark: float) -> float:
+        """PnL of the open position marked at ``mark``, against its average cost."""
         return (mark - self.avg_cost) * self.position
 
     def total_pnl(self, mark: float) -> float:

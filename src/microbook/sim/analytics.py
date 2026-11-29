@@ -29,6 +29,7 @@ class TimeSeries:
     imb: list[float] = field(default_factory=list)
 
     def record(self, now: int, lob: LimitOrderBook) -> None:
+        """Append the current mid, spread and top-3 imbalance (NaN where undefined)."""
         self.t.append(now)
         m = lob.midprice()
         self.mid.append(m if m is not None else math.nan)
@@ -38,6 +39,7 @@ class TimeSeries:
         self.imb.append(im if im is not None else math.nan)
 
     def as_dict(self) -> dict[str, list[Any]]:
+        """The recorded series as lists keyed by name."""
         return {"t": self.t, "mid": self.mid, "spread": self.spr, "imbalance": self.imb}
 
 
@@ -118,6 +120,7 @@ def pnl_stats(pnl: Sequence[float]) -> dict[str, float]:
 
 
 def inventory_stats(inventory: Sequence[int]) -> dict[str, float]:
+    """Mean and maximum absolute inventory, and the final inventory."""
     if not inventory:
         return {"mean_abs_inventory": math.nan, "max_abs_inventory": math.nan, "final_inventory": math.nan}
     return {

@@ -80,11 +80,14 @@ class MarketConfig:
 
 @dataclass
 class Market:
+    """A built market: the simulator, the fundamental value and the background agents' names."""
+
     sim: MarketSimulator
     fundamental: FundamentalValue
     background: list[str]  # names of the background agents
 
     def run(self, until: int) -> MarketSimulator:
+        """Run the simulation up to time ``until`` and return the simulator."""
         self.sim.run(until)
         return self.sim
 

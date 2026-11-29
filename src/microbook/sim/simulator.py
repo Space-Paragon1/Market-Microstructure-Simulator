@@ -104,6 +104,7 @@ class MarketSimulator:
             self.schedule(t, EventType.SNAPSHOT)
 
     def strategy(self, name: str) -> Strategy:
+        """The strategy called ``name``; raises ``KeyError`` if there is none."""
         for s in self.strategies:
             if s.name == name:
                 return s

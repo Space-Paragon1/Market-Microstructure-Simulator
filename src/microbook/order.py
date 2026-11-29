@@ -1,3 +1,5 @@
+"""Orders: the messages participants send to the book."""
+
 from __future__ import annotations
 
 import math
@@ -51,6 +53,7 @@ class Order:
         post_only: bool = False,
         owner: str | None = None,
     ) -> Order:
+        """A limit order (``GTC`` unless ``tif`` says otherwise)."""
         return cls(order_id, side, price, qty, ts, OrderType.LIMIT, tif, post_only, owner)
 
     @classmethod
@@ -63,8 +66,10 @@ class Order:
         ts: int = 0,
         owner: str | None = None,
     ) -> Order:
+        """A market order: trades immediately against the book; any unfilled rest is cancelled."""
         return cls(order_id, side, None, qty, ts, OrderType.MARKET, TimeInForce.IOC, False, owner)
 
     @property
     def is_market(self) -> bool:
+        """Whether this is a market order."""
         return self.order_type is OrderType.MARKET

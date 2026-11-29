@@ -140,6 +140,7 @@ class MarketMakingEnv(gym.Env[Obs, Act]):
     # --- gymnasium API --------------------------------------------------------
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None) -> tuple[Obs, dict[str, Any]]:
+        """Start an episode in a fresh market; returns the first observation and an info dict."""
         super().reset(seed=seed)
         cfg = replace(self.market_config, seed=int(self.np_random.integers(2**31)))
         self._agent = _AgentQuoter(
@@ -159,6 +160,10 @@ class MarketMakingEnv(gym.Env[Obs, Act]):
         return self._obs(), self._info()
 
     def step(self, action: Act) -> tuple[Obs, float, bool, bool, dict[str, Any]]:
+        """Quote at the chosen offsets for one decision interval.
+
+        Returns ``(observation, reward, terminated, truncated, info)``.
+        """
         if self.market is None or self._agent is None:
             raise RuntimeError("call reset() before step()")
         lob = self.market.sim.lob
@@ -178,6 +183,7 @@ class MarketMakingEnv(gym.Env[Obs, Act]):
         return self._obs(), float(reward), terminated, False, self._info()
 
     def render(self) -> str | None:
+        """A one-line text summary when ``render_mode`` is ``"ansi"``, otherwise ``None``."""
         if self.render_mode != "ansi" or self._agent is None:
             return None
         info = self._info()

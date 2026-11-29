@@ -288,6 +288,7 @@ class HistoricalFlow(Strategy):
     # --- clock ----------------------------------------------------------------
 
     def to_sim_time(self, seconds: float) -> int:
+        """Simulator time step of a LOBSTER timestamp (seconds after midnight)."""
         return 1 + round((seconds - self.t0) / self.time_unit)
 
     @property
@@ -301,6 +302,7 @@ class HistoricalFlow(Strategy):
         return f"{self._prefix}seed:{side.value[0]}{round(price / self.tick_size)}"
 
     def is_historical(self, order_id: str) -> bool:
+        """Whether ``order_id`` belongs to the replayed history rather than to a strategy."""
         return order_id.startswith(self._prefix)
 
     def seed_actions(self, now: int) -> list[Action]:
@@ -346,12 +348,14 @@ class HistoricalFlow(Strategy):
     # --- strategy hooks -------------------------------------------------------
 
     def on_start(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Seed the book with the initial snapshot and schedule the first message."""
         actions = self.seed_actions(now)
         if self.messages:
             actions.append(Action.timer(self._times[0]))
         return actions
 
     def on_timer(self, now: int, lob: LimitOrderBook) -> list[Action]:
+        """Apply the next historical message and schedule a wake-up for the one after."""
         # One message per wake-up, even when several share a clock tick: the
         # corrections issued in on_fill/on_report for message k must reach the
         # book before message k+1 (same_time_timers makes the next timer queue
@@ -364,6 +368,7 @@ class HistoricalFlow(Strategy):
         return actions
 
     def on_fill(self, now: int, fill: Fill, side: Side, is_maker: bool, lob: LimitOrderBook) -> list[Action]:
+        """When a replayed execution fills a strategy's order, shrink the historical order it was meant for."""
         if is_maker or self.is_historical(fill.maker_order_id):
             return []
         target = self._ioc_target.get(fill.taker_order_id)
@@ -375,6 +380,7 @@ class HistoricalFlow(Strategy):
         return [Action.reduce(target, now, fill.qty)]
 
     def on_report(self, now: int, report: ExecutionReport) -> list[Action]:
+        """Track execution outcomes and restore historical orders that crossed a strategy's quote."""
         if self._record(report) or not report.fills or report.resting_qty == 0:
             return []
         # A historical limit order crossed a strategy's quote on arrival (in history

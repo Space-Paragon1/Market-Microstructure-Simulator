@@ -103,7 +103,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       (currently 95%).
 - [x] **9.3** pre-commit hooks for ruff lint and format. Acceptance:
       `pre-commit run --all-files` is clean.
-- [ ] **9.4** Docstrings on every public module, class, function and method.
+- [x] **9.4** Docstrings on every public module, class, function and method.
       Acceptance: ruff's pydocstyle rules for missing docstrings pass on `src/`.
 
 ## Phase 10 — Public API and stability

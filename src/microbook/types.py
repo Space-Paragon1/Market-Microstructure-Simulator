@@ -7,6 +7,8 @@ from typing import NamedTuple
 
 
 class Side(str, Enum):
+    """Side of an order or trade."""
+
     BUY = "BUY"
     SELL = "SELL"
 
@@ -17,21 +19,28 @@ class Side(str, Enum):
 
     @property
     def opposite(self) -> Side:
+        """The other side."""
         return Side.SELL if self is Side.BUY else Side.BUY
 
 
 class OrderType(str, Enum):
+    """Limit or market order."""
+
     LIMIT = "LIMIT"
     MARKET = "MARKET"
 
 
 class TimeInForce(str, Enum):
+    """How long an order's unfilled remainder stays on the book."""
+
     GTC = "GTC"  # good-till-cancel: remainder rests on the book
     IOC = "IOC"  # immediate-or-cancel: fill what you can, cancel the rest
     FOK = "FOK"  # fill-or-kill: fill the whole quantity immediately or do nothing
 
 
 class OrderStatus(str, Enum):
+    """Outcome of one order message, as reported in an :class:`ExecutionReport`."""
+
     NEW = "NEW"  # resting, no fills on this message
     PARTIALLY_FILLED = "PARTIALLY_FILLED"  # some fills, remainder resting
     FILLED = "FILLED"  # fully executed
@@ -77,10 +86,12 @@ class ExecutionReport(NamedTuple):
 
     @property
     def accepted(self) -> bool:
+        """Whether the book accepted the message (status is not ``REJECTED``)."""
         return self.status is not OrderStatus.REJECTED
 
     @property
     def filled_qty(self) -> int:
+        """Shares filled by this message."""
         return sum(f.qty for f in self.fills)
 
 

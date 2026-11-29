@@ -1,3 +1,5 @@
+"""Per-strategy execution statistics: volumes, prices, slippage and spread capture."""
+
 from __future__ import annotations
 
 from typing import NamedTuple
@@ -125,35 +127,44 @@ class ExecutionMetrics:
 
     @property
     def filled_qty(self) -> int:
+        """Shares filled, buys plus sells."""
         return self._buy_qty + self._sell_qty
 
     @property
     def buy_qty(self) -> int:
+        """Shares bought."""
         return self._buy_qty
 
     @property
     def sell_qty(self) -> int:
+        """Shares sold."""
         return self._sell_qty
 
     @property
     def maker_qty(self) -> int:
+        """Shares filled as the resting order (maker)."""
         return self._maker_qty
 
     @property
     def taker_qty(self) -> int:
+        """Shares filled as the incoming order (taker)."""
         return self._taker_qty
 
     def buy_vwap(self) -> float | None:
+        """Volume-weighted average buy price, or ``None`` if nothing was bought."""
         return self._buy_notional / self._buy_qty if self._buy_qty else None
 
     def sell_vwap(self) -> float | None:
+        """Volume-weighted average sell price, or ``None`` if nothing was sold."""
         return self._sell_notional / self._sell_qty if self._sell_qty else None
 
     def avg_price(self) -> float | None:
+        """Volume-weighted average price over all fills, or ``None`` if there were none."""
         total = self.filled_qty
         return (self._buy_notional + self._sell_notional) / total if total else None
 
     def total_notional(self) -> float:
+        """Sum of price times quantity over all fills."""
         return self._buy_notional + self._sell_notional
 
     def buy_slippage(self) -> float | None:
