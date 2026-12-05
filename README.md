@@ -284,7 +284,7 @@ from microbook.sim import Action, MarketConfig, Strategy, build_market, strategy
 
 
 class WideSpreadBuyer(Strategy):
-    """Buys 5 shares whenever the spread widens to 3+ ticks; checks every 50 steps."""
+    """Buy 5 shares whenever the spread is wider than one tick; check every 50 steps."""
 
     def on_start(self, now, lob):
         return [Action.timer(now + 50)]
@@ -292,7 +292,7 @@ class WideSpreadBuyer(Strategy):
     def on_timer(self, now, lob):
         actions = [Action.timer(now + 50)]
         spread = lob.spread()
-        if spread is not None and spread >= 3 * lob.tick_size:
+        if spread is not None and spread > 1.5 * lob.tick_size:  # 2+ ticks, robust to float round-off
             actions.append(Action.submit(Order.market(self.next_order_id(), Side.BUY, 5), now))
         return actions
 

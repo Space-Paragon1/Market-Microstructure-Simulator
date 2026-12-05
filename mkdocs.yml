@@ -9,6 +9,10 @@ copyright: MIT License
 docs_dir: docs
 exclude_docs: |
   demo/
+  # Drafts (roadmap 11.2-11.3): they link to pages not written yet. Move them
+  # into the nav once those pages exist.
+  getting-started.md
+  concepts/
 
 strict: true
 validation:
