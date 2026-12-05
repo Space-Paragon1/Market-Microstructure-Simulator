@@ -16,6 +16,11 @@
 - Docstrings on every field of the public dataclasses and named tuples (configs, records, results), so the
   reference documents every setting. Cross-references in docstrings now use Markdown links instead of Sphinx roles.
 - `tests/test_public_api.py` pins every public name and checks each one is documented. Golden digests of two seeded runs (`tests/test_sim_determinism.py`) check that results are identical on every supported Python and on the compiled build.
+- Documentation pages: Getting started; concepts (matching engine, simulation time and latency, the market model,
+  realism and the stylized facts, metrics); guides (comparing strategies, replaying LOBSTER data, reinforcement
+  learning, performance and the native build).
+- `tests/test_docs_snippets.py` runs every Python snippet in the docs and checks that it prints the output shown
+  under it, so the documentation cannot drift from the code.
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.

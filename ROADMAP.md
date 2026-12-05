@@ -37,7 +37,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 8. Ship 0.4 | 🚧 Waiting on you | 8.2 done; 8.1 and 8.4 need you; 8.3 and 8.5 follow them |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
-| 11. Documentation site | 🚧 In progress | 11.1 done; 11.2–11.3 in progress; 11.4–11.6 to do |
+| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 to do |
 | 12. Validation on real market data | ⬜ To do | 12.1–12.2 |
 | 13. Community and citation | ⬜ To do | 13.1–13.4 |
 | 14. 1.0.0 | ⬜ To do | 14.1–14.3 |
@@ -143,18 +143,13 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 - [x] ✅ **11.1** MkDocs (Material) with an API reference generated from the docstrings.
       Acceptance: `mkdocs build --strict` runs in CI.
-- [ ] 🚧 **In progress** — **11.2** Getting started: installation, quickstart, your first strategy.
-      *Done so far:* `docs/getting-started.md` is written and its snippets run. It is
-      kept out of the built site (`exclude_docs` in `mkdocs.yml`) until the pages it
-      links to exist.
-- [ ] 🚧 **In progress** — **11.3** Concepts: matching-engine semantics, simulator time and latency, the
-      market model, realism and the stylized facts.
-      *Done so far:* `docs/concepts/matching.md` (matching-engine semantics). *Left:*
-      simulator time and latency, the market model, realism and the stylized facts,
-      metrics.
-- [ ] ⬜ **To do** — **11.4** Guides: measuring execution quality, replaying LOBSTER data,
-      reinforcement learning, the native build.
-- [ ] ⬜ **To do** — **11.5** Every Python snippet in the docs runs in CI.
+- [x] ✅ **11.2** Getting started: installation, quickstart, your first strategy.
+- [x] ✅ **11.3** Concepts: matching-engine semantics, simulator time and latency, the
+      market model, realism and the stylized facts, metrics.
+- [x] ✅ **11.4** Guides: comparing strategies (measuring execution quality), replaying
+      LOBSTER data, reinforcement learning, performance and the native build.
+- [x] ✅ **11.5** Every Python snippet in the docs runs in CI, and its printed output must
+      match the output shown on the page (`tests/test_docs_snippets.py`).
 - [ ] ⬜ **To do** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
       package metadata link to them.
 
