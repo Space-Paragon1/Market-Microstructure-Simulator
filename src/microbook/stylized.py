@@ -125,7 +125,8 @@ def hill_tail_index(xs: Sequence[float], tail: float = 0.05) -> float:
     if k < 2:
         return math.nan
     ref = a[k]
-    return k / math.fsum(math.log(a[i] / ref) for i in range(k))
+    total = math.fsum(math.log(a[i] / ref) for i in range(k))
+    return k / total if total > 0 else math.nan  # all tail values tied: no tail to measure
 
 
 def aggressor_signs(fills: Iterable[Fill]) -> list[int]:

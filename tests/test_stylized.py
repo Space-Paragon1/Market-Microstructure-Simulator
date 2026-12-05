@@ -76,6 +76,11 @@ def test_hill_recovers_pareto_tail_index(alpha):
         hill_tail_index(xs, tail=0)
 
 
+def test_hill_is_nan_when_the_tail_is_all_ties():
+    # a price on a tick grid can give many returns of exactly the same size
+    assert math.isnan(hill_tail_index([0.01, -0.01] * 100))
+
+
 def test_power_law_fit_is_exact_on_a_power_law():
     xs = [1, 2, 5, 10, 50, 100]
     gamma, r2 = power_law_fit(xs, [3 * x**-0.5 for x in xs])
