@@ -163,5 +163,5 @@ keeps its own [`Portfolio`][microbook.sim.Portfolio] and execution metrics, whic
   [reinforcement learning](guides/rl.md) and
   [performance and the native build](guides/native-build.md).
 - The [API reference](reference/index.md) documents every public name.
-- The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+- The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
   runs the simulator in your browser.

@@ -24,6 +24,9 @@ Python with no runtime dependencies.
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
 
+**Documentation: [space-paragon1.github.io/Market-Microstructure-Simulator](https://space-paragon1.github.io/Market-Microstructure-Simulator/)**
+(getting started, concepts, guides and the API reference).
+
 ```bash
 pip install microstructure-sim            # the import name is microbook
 pip install "microstructure-sim[plot]"    # plus matplotlib, for the example figures
@@ -34,13 +37,13 @@ pip install "microstructure-sim[rl]"      # plus gymnasium, for the RL environme
 
 ## Try it in your browser
 
-The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
 runs the simulator in the page, with no server, using [Pyodide](https://pyodide.org)
 (CPython compiled to WebAssembly). Pick a market maker and a market, add latency or
 informed traders, and see PnL, inventory and markouts; 20,000 steps take about a
 second. The source is in [`docs/demo/`](docs/demo/).
 
-[![Market Maker Playground](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/demo.png)](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+[![Market Maker Playground](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/demo.png)](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
 
 ## Results
 
