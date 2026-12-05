@@ -474,7 +474,7 @@ examples/                 # quickstart, static_flow, compare_market_makers, styl
                           # real_data_facts, replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
 docs/demo/                # browser demo: index.html, worker.js (Pyodide), demo.py
-tests/                    # 187 tests incl. model-based, property-based and API snapshot
+tests/                    # model-based, property-based, API-snapshot and docs-snippet tests
 ```
 
 ## Development
