@@ -1,7 +1,7 @@
 """The stylized facts of a real market, measured with the same code as the simulator's.
 
 Downloads every public BTC/USD trade on Kraken in a fixed window (by default the
-whole UTC day of 2024-06-04, about 30,000 trades), so anyone running this gets
+whole UTC day of 2024-06-04, 26,649 trades), so anyone running this gets
 the same data. It then computes the statistics of ``examples/stylized_facts.py``
 on that day and on the realistic simulator preset, side by side.
 

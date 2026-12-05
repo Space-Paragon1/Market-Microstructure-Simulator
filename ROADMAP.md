@@ -38,7 +38,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
 | 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
-| 12. Validation on real market data | ⬜ To do | 12.1–12.2 |
+| 12. Validation on real market data | ✅ Done | 12.1–12.2 |
 | 13. Community and citation | ⬜ To do | 13.1–13.4 |
 | 14. 1.0.0 | ⬜ To do | 14.1–14.3 |
 
@@ -157,14 +157,15 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       (`Documentation` URL), the docs nav and the playground link to each other. *Left:*
       it goes live when 8.1 (enabling Pages) is done.
 
-## Phase 12 — Validation on real market data ⬜
+## Phase 12 — Validation on real market data ✅
 
-- [ ] ⬜ **To do** — **12.1** `examples/real_data_facts.py` downloads a fixed window of public trades
-      (Kraken BTC/USD; fixed dates, so anyone gets the same data) and computes the
-      same statistics as `examples/stylized_facts.py`. Acceptance: runs end to end.
-      Its parsing is unit-tested on a small fixture, so CI never needs the network.
-- [ ] ⬜ **To do** — **12.2** A side-by-side table (simulator vs real market) in the README and docs,
-      with the caveats (crypto vs equities, trade-time vs clock-time).
+- [x] ✅ **12.1** `examples/real_data_facts.py` downloads a fixed window of public trades
+      (Kraken BTC/USD, 2024-06-04 UTC, 26,649 trades) and computes the same statistics
+      as `examples/stylized_facts.py`. Runs end to end in about a minute; its parsing and
+      paging are unit-tested on a fixture, so CI never needs the network.
+- [x] ✅ **12.2** A side-by-side table (simulator vs real market) in the README and docs,
+      with the caveats (crypto vs equities, trade prices vs mids, clock time vs trade
+      time, one day).
 
 ## Phase 13 — Community and citation ⬜
 
