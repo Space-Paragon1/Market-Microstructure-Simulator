@@ -37,7 +37,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 8. Ship 0.4 | 🚧 Waiting on you | 8.2 done; 8.1 and 8.4 need you; 8.3 and 8.5 follow them |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
-| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 to do |
+| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
 | 12. Validation on real market data | ⬜ To do | 12.1–12.2 |
 | 13. Community and citation | ⬜ To do | 13.1–13.4 |
 | 14. 1.0.0 | ⬜ To do | 14.1–14.3 |
@@ -150,8 +150,12 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       LOBSTER data, reinforcement learning, performance and the native build.
 - [x] ✅ **11.5** Every Python snippet in the docs runs in CI, and its printed output must
       match the output shown on the page (`tests/test_docs_snippets.py`).
-- [ ] ⬜ **To do** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
+- [ ] 🚧 **In progress** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
       package metadata link to them.
+      *Done so far:* the Pages workflow builds the site with `--strict` and publishes it at
+      the root, with the playground at `/playground/`; the README, `pyproject.toml`
+      (`Documentation` URL), the docs nav and the playground link to each other. *Left:*
+      it goes live when 8.1 (enabling Pages) is done.
 
 ## Phase 12 — Validation on real market data ⬜
 

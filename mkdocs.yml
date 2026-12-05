@@ -124,4 +124,5 @@ nav:
       - Historical replay: reference/replay.md
       - Reinforcement learning: reference/rl.md
   - Stability and versioning: stability.md
+  - Playground: https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/
   - Changelog: changelog.md

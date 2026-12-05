@@ -21,6 +21,8 @@
   learning, performance and the native build).
 - `tests/test_docs_snippets.py` runs every Python snippet in the docs and checks that it prints the output shown
   under it, so the documentation cannot drift from the code.
+- The GitHub Pages site now serves the documentation at its root and the Market Maker Playground at
+  `/playground/`. The package metadata has a `Documentation` URL.
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.
