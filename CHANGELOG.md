@@ -23,12 +23,19 @@
   under it, so the documentation cannot drift from the code.
 - The GitHub Pages site now serves the documentation at its root and the Market Maker Playground at
   `/playground/`. The package metadata has a `Documentation` URL.
+- `examples/real_data_facts.py`: downloads a fixed day of public Kraken BTC/USD trades (cached after the first run)
+  and measures the same stylized facts as `examples/stylized_facts.py`, side by side with the realistic preset. Its
+  parsing and paging are tested offline on a fixture (`tests/test_real_data_facts.py`).
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.
 - `TimeSeries.spr` and `TimeSeries.imb` are now `TimeSeries.spread` and `TimeSeries.imbalance`, matching the keys of `TimeSeries.as_dict()`. The old attributes still work and warn. Constructing a `TimeSeries` with the keywords `spr=` or `imb=` no longer works.
 
 All deprecated names will be removed in 2.0.
+
+### Fixed
+- `hill_tail_index` returned a division-by-zero error instead of NaN when the largest values in the tail were all
+  equal, as happens with returns of prices on a coarse tick grid.
 
 ### Removed
 - `microbook.sim.metrics.spread`, a wrapper around `LimitOrderBook.spread()`; use the method.

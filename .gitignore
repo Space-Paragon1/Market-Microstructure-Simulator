@@ -58,3 +58,6 @@ Thumbs.db
 *.prof
 *.lprof
 site/
+
+# Downloaded market data (examples/real_data_facts.py)
+examples/.data/
