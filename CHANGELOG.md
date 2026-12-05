@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+The first stable release. From here on microbook follows Semantic Versioning: the public API, defined in the
+stability policy, changes incompatibly only in a major release, and deprecated names keep working until then.
+Seeded results reproduce the numbers published for 0.4.0. It adds a documentation site with tested examples, a comparison
+with real market data, and the files a community project needs.
+
+### Changed
+- Version 1.0.0; the package classifier is now "Development Status :: 5 - Production/Stable".
 
 ### Added
 - Python 3.14 support: tested in CI (3.10–3.14), and the native build is tested on 3.10 and 3.14.

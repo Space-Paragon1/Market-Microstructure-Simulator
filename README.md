@@ -559,7 +559,7 @@ repository" button reads [CITATION.cff](CITATION.cff), or use:
   author  = {Umeasalugo, Alex Chidera},
   title   = {microbook: a price-time priority matching engine and event-driven market microstructure simulator},
   url     = {https://github.com/Space-Paragon1/Market-Microstructure-Simulator},
-  version = {0.4.0},
+  version = {1.0.0},
   license = {MIT}
 }
 ```
