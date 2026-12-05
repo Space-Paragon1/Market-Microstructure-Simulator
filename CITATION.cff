@@ -11,7 +11,7 @@ abstract: >-
 authors:
   - given-names: "Alex Chidera"
     family-names: "Umeasalugo"
-version: "0.4.0"
+version: "1.0.0"
 license: MIT
 repository-code: "https://github.com/Space-Paragon1/Market-Microstructure-Simulator"
 url: "https://space-paragon1.github.io/Market-Microstructure-Simulator/"
