@@ -542,6 +542,31 @@ release, with a changelog note.
 
 What is planned, and what is deliberately out of scope, is in [ROADMAP.md](ROADMAP.md).
 
+## Contributing
+
+Bug reports, questions and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+covers setup, the checks a change must pass, and how to add a strategy or an agent.
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); security
+problems are reported privately, as [SECURITY.md](SECURITY.md) describes.
+
+## Citing
+
+If you use microbook in your research, please cite it. GitHub's "Cite this
+repository" button reads [CITATION.cff](CITATION.cff), or use:
+
+```bibtex
+@software{umeasalugo_microbook,
+  author  = {Umeasalugo, Alex Chidera},
+  title   = {microbook: a price-time priority matching engine and event-driven market microstructure simulator},
+  url     = {https://github.com/Space-Paragon1/Market-Microstructure-Simulator},
+  version = {0.4.0},
+  license = {MIT}
+}
+```
+
+Cite the version you used, so others can reproduce your numbers: seeded results
+are identical within a version.
+
 ## License
 
 MIT. For education and research; it does not connect to any market.

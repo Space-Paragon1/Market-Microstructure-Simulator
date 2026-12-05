@@ -39,7 +39,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
 | 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
 | 12. Validation on real market data | ✅ Done | 12.1–12.2 |
-| 13. Community and citation | ⬜ To do | 13.1–13.4 |
+| 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
 | 14. 1.0.0 | ⬜ To do | 14.1–14.3 |
 
 ---
@@ -167,15 +167,19 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       with the caveats (crypto vs equities, trade prices vs mids, clock time vs trade
       time, one day).
 
-## Phase 13 — Community and citation ⬜
+## Phase 13 — Community and citation 🚧 (waiting on you)
 
-- [ ] ⬜ **To do** — **13.1** `CONTRIBUTING.md`: setup, checks, conventions, how to add an agent or
+- [x] ✅ **13.1** `CONTRIBUTING.md`: setup, checks, conventions, how to add an agent or
       a strategy.
-- [ ] ⬜ **To do** — **13.2** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and `SECURITY.md`
+- [x] ✅ **13.2** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and `SECURITY.md`
       (GitHub private vulnerability reporting).
-- [ ] ⬜ **To do** — **13.3** Issue templates (bug report, feature request) and a pull-request
+- [ ] ⬜ **To do (needs you)** — **13.2a** Turn on private vulnerability reporting (Settings →
+      Code security → Private vulnerability reporting), which `SECURITY.md` relies on. It
+      is off.
+- [x] ✅ **13.3** Issue templates (bug report, feature request) and a pull-request
       template.
-- [ ] ⬜ **To do** — **13.4** `CITATION.cff` and a "Citing" section in the README.
+- [x] ✅ **13.4** `CITATION.cff` and a "Citing" section in the README. A test keeps
+      their version in step with the package.
 
 ## Phase 14 — 1.0.0 ⬜
 
