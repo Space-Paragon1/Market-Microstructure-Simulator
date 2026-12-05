@@ -28,6 +28,8 @@
   parsing and paging are tested offline on a fixture (`tests/test_real_data_facts.py`).
 - A simulator-vs-real-market table (README and the Realism page): the realistic preset next to one day of Kraken
   BTC/USD, with the caveats of the comparison.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, issue forms for bug reports
+  and feature requests, a pull-request template, and `CITATION.cff` with a "Citing" section in the README.
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.

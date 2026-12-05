@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use microbook in your research, please cite it as below."
+type: software
+title: "microbook: a price-time priority matching engine and event-driven market microstructure simulator"
+abstract: >-
+  A price-time priority limit order book and an event-driven market simulator
+  for studying liquidity provision, execution quality and adverse selection, in
+  pure Python. It includes a closed-loop market of noise, informed and metaorder
+  traders that reproduces the stylized facts of real markets, historical replay
+  of LOBSTER data, and a reinforcement-learning environment for market making.
+authors:
+  - given-names: "Alex Chidera"
+    family-names: "Umeasalugo"
+version: "0.4.0"
+license: MIT
+repository-code: "https://github.com/Space-Paragon1/Market-Microstructure-Simulator"
+url: "https://space-paragon1.github.io/Market-Microstructure-Simulator/"
+keywords:
+  - market microstructure
+  - limit order book
+  - matching engine
+  - market making
+  - agent-based simulation
+  - stylized facts

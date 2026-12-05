@@ -67,7 +67,7 @@ include = ["src/microbook/book.py", "src/microbook/order.py", "src/microbook/typ
 
 [tool.hatch.build.targets.sdist]
 # figures are served from GitHub (absolute URLs in the README), so leave them out
-include = ["src", "tests", "examples", "benchmarks", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src", "tests", "examples", "benchmarks", "README.md", "CHANGELOG.md", "CITATION.cff", "LICENSE"]
 
 # --------------------------------------------------------------------------- #
 
