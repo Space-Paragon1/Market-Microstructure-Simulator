@@ -80,6 +80,24 @@ with a step read as one second (about 20 s on a laptop):
 The realistic preset reproduces every fact in the table, and held-out seeds
 (11–18) give the same numbers within their error bars.
 
+## Against real data
+
+The literature values above come from many markets and studies.
+`examples/real_data_facts.py` measures one real market directly, with the same
+code: every public BTC/USD trade on Kraken on 4 June 2024 (UTC), 26,649 trades
+from 15,976 aggressive orders, downloaded from Kraken's public API and cached
+after the first run. The date is fixed, so anyone gets the same data.
+
+```bash
+python examples/real_data_facts.py                    # about a minute
+python examples/real_data_facts.py --start 2024-06-05T00:00:00 --hours 24
+```
+
+--8<-- "README.md:real-data"
+
+Price impact is not compared: it needs metaorders, and public trade data does
+not say which trades belong to one.
+
 ## Where each fact comes from
 
 - **Fat tails and volatility clustering** come from the stochastic volatility of

@@ -26,6 +26,8 @@
 - `examples/real_data_facts.py`: downloads a fixed day of public Kraken BTC/USD trades (cached after the first run)
   and measures the same stylized facts as `examples/stylized_facts.py`, side by side with the realistic preset. Its
   parsing and paging are tested offline on a fixture (`tests/test_real_data_facts.py`).
+- A simulator-vs-real-market table (README and the Realism page): the realistic preset next to one day of Kraken
+  BTC/USD, with the caveats of the comparison.
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.
