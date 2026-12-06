@@ -34,10 +34,10 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | Phase | Status | Items |
 |---|---|---|
 | 1–7. Engine, simulator, strategies, realism, research tools, performance, tooling | ✅ Done | all |
-| 8. Ship 0.4 | 🚧 Waiting on you | 8.2, 8.4, 8.5 done; 8.1 needs you; 8.3 follows it |
+| 8. Ship 0.4 | ✅ Done | 8.1–8.5 (8.5 dropped as planned) |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
-| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
+| 11. Documentation site | ✅ Done | 11.1–11.6 |
 | 12. Validation on real market data | ✅ Done | 12.1–12.2 |
 | 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
 | 14. 1.0.0 | ✅ Done | 14.1–14.3 |
@@ -102,14 +102,12 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ---
 
-## Phase 8 — Ship 0.4 🚧 (waiting on you)
+## Phase 8 — Ship 0.4 ✅
 
-- [ ] ⬜ **To do (needs you)** — **8.1** Enable GitHub Pages (Settings → Pages → Source: GitHub
-      Actions). Enabling it through the API was blocked by a permission check.
+- [x] ✅ **8.1** GitHub Pages enabled (Source: GitHub Actions).
 - [x] ✅ **8.2** Push `main`; every CI job passes on GitHub, including the native-build
       job, which has never run there.
-- [ ] ⬜ **To do** — **8.3** The playground is live at the Pages URL and runs a simulation. Waits
-      for 8.1; the workflow already builds and smoke-tests the site.
+- [x] ✅ **8.3** The playground is live at [`/playground/`](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/).
 - [x] ✅ **8.4** Trusted publisher on pypi.org (project `microstructure-sim`, workflow
       `release.yml`, environment `pypi`).
 - [x] ✅ **8.5** Dropped as planned: 8.4 was still open at Phase 14, so 1.0.0 is the first
@@ -137,7 +135,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       definition of the public API; deprecations warn for one minor release
       before removal.
 
-## Phase 11 — Documentation site 🚧
+## Phase 11 — Documentation site ✅
 
 - [x] ✅ **11.1** MkDocs (Material) with an API reference generated from the docstrings.
       Acceptance: `mkdocs build --strict` runs in CI.
@@ -148,12 +146,8 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       LOBSTER data, reinforcement learning, performance and the native build.
 - [x] ✅ **11.5** Every Python snippet in the docs runs in CI, and its printed output must
       match the output shown on the page (`tests/test_docs_snippets.py`).
-- [ ] 🚧 **In progress** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
+- [x] ✅ **11.6** Docs served at [the Pages root](https://space-paragon1.github.io/Market-Microstructure-Simulator/), playground at `/playground/`; README and
       package metadata link to them.
-      *Done so far:* the Pages workflow builds the site with `--strict` and publishes it at
-      the root, with the playground at `/playground/`; the README, `pyproject.toml`
-      (`Documentation` URL), the docs nav and the playground link to each other. *Left:*
-      it goes live when 8.1 (enabling Pages) is done.
 
 ## Phase 12 — Validation on real market data ✅
 
