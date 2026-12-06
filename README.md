@@ -24,8 +24,8 @@ Python with no runtime dependencies.
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
 
-**Documentation: [space-paragon1.github.io/Market-Microstructure-Simulator](https://space-paragon1.github.io/Market-Microstructure-Simulator/)**
-(getting started, concepts, guides and the API reference).
+**[Documentation](https://space-paragon1.github.io/Market-Microstructure-Simulator/)** (getting started, concepts, guides and the API reference)
+· **[Try it in your browser](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)** (the Market Maker Playground, no install)
 
 ```bash
 pip install microstructure-sim            # the import name is microbook
