@@ -38,3 +38,13 @@ def test_api_reference_documents_only_public_names() -> None:
     public = {f"{m}.{n}" for m, names in PUBLIC_API.items() for n in names} | set(PUBLIC_API)
     stray = sorted(documented_objects() - public)
     assert not stray, f"docs/reference/ documents non-public objects: {stray}"
+
+
+def test_citation_and_readme_cite_the_current_version() -> None:
+    from microbook import __version__
+
+    root = DOCS.parent
+    cff = (root / "CITATION.cff").read_text()
+    assert re.search(r'^version: "([^"]+)"$', cff, re.M)[1] == __version__, "update version in CITATION.cff"
+    bibtex = re.search(r"^  version = \{([^}]+)\},$", (root / "README.md").read_text(), re.M)
+    assert bibtex is not None and bibtex[1] == __version__, "update the BibTeX version in the README"

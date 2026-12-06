@@ -1,11 +1,12 @@
-# Publishes the browser demo (docs/demo) to GitHub Pages, with a freshly built
-# wheel of the package. One-time setup: Settings -> Pages -> Source: GitHub Actions.
-name: Demo site
+# Publishes the documentation site (MkDocs) at the Pages root and the browser demo
+# (docs/demo, with a freshly built wheel of the package) at /playground/.
+# One-time setup: Settings -> Pages -> Source: GitHub Actions.
+name: Docs and demo site
 
 on:
   push:
     branches: [main]
-    paths: ["src/**", "docs/demo/**", "pyproject.toml", ".github/workflows/pages.yml"]
+    paths: ["src/**", "docs/**", "mkdocs.yml", "CHANGELOG.md", "README.md", "pyproject.toml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,11 +33,18 @@ jobs:
           python -m venv /tmp/demo-env
           /tmp/demo-env/bin/pip install dist/*.whl
           /tmp/demo-env/bin/python -I docs/demo/demo.py '{"horizon": 5000}'
-      - name: assemble the site
+      - name: build the documentation
         run: |
-          mkdir -p _site
-          cp docs/demo/index.html docs/demo/worker.js docs/demo/demo.py _site/
-          cp dist/*.whl _site/microbook.whl
+          pip install -e ".[docs]"
+          mkdocs build --strict -d _site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: add the playground at /playground/
+        run: |
+          mkdir -p _site/playground
+          cp docs/demo/index.html docs/demo/worker.js docs/demo/demo.py _site/playground/
+          cp dist/*.whl _site/playground/microbook.whl
+          test -f _site/index.html && test -f _site/reference/index.html && test -f _site/playground/microbook.whl
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

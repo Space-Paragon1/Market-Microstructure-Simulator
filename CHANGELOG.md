@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+The first stable release. From here on microbook follows Semantic Versioning: the public API, defined in the
+stability policy, changes incompatibly only in a major release, and deprecated names keep working until then.
+Seeded results reproduce the numbers published for 0.4.0. It adds a documentation site with tested examples, a comparison
+with real market data, and the files a community project needs.
+
+### Changed
+- Version 1.0.0; the package classifier is now "Development Status :: 5 - Production/Stable".
 
 ### Added
 - Python 3.14 support: tested in CI (3.10–3.14), and the native build is tested on 3.10 and 3.14.
@@ -16,12 +24,30 @@
 - Docstrings on every field of the public dataclasses and named tuples (configs, records, results), so the
   reference documents every setting. Cross-references in docstrings now use Markdown links instead of Sphinx roles.
 - `tests/test_public_api.py` pins every public name and checks each one is documented. Golden digests of two seeded runs (`tests/test_sim_determinism.py`) check that results are identical on every supported Python and on the compiled build.
+- Documentation pages: Getting started; concepts (matching engine, simulation time and latency, the market model,
+  realism and the stylized facts, metrics); guides (comparing strategies, replaying LOBSTER data, reinforcement
+  learning, performance and the native build).
+- `tests/test_docs_snippets.py` runs every Python snippet in the docs and checks that it prints the output shown
+  under it, so the documentation cannot drift from the code.
+- The GitHub Pages site now serves the documentation at its root and the Market Maker Playground at
+  `/playground/`. The package metadata has a `Documentation` URL.
+- `examples/real_data_facts.py`: downloads a fixed day of public Kraken BTC/USD trades (cached after the first run)
+  and measures the same stylized facts as `examples/stylized_facts.py`, side by side with the realistic preset. Its
+  parsing and paging are tested offline on a fixture (`tests/test_real_data_facts.py`).
+- A simulator-vs-real-market table (README and the Realism page): the realistic preset next to one day of Kraken
+  BTC/USD, with the caveats of the comparison.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, issue forms for bug reports
+  and feature requests, a pull-request template, and `CITATION.cff` with a "Citing" section in the README.
 
 ### Deprecated
 - `AdaptiveMMConfig` is now `AdaptiveConfig`, named like every other config (`NoiseConfig`, `AvellanedaStoikovConfig`, ...). The old name still works and warns.
 - `TimeSeries.spr` and `TimeSeries.imb` are now `TimeSeries.spread` and `TimeSeries.imbalance`, matching the keys of `TimeSeries.as_dict()`. The old attributes still work and warn. Constructing a `TimeSeries` with the keywords `spr=` or `imb=` no longer works.
 
 All deprecated names will be removed in 2.0.
+
+### Fixed
+- `hill_tail_index` returned a division-by-zero error instead of NaN when the largest values in the tail were all
+  equal, as happens with returns of prices on a coarse tick grid.
 
 ### Removed
 - `microbook.sim.metrics.spread`, a wrapper around `LimitOrderBook.spread()`; use the method.

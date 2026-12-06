@@ -37,10 +37,10 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 8. Ship 0.4 | 🚧 Waiting on you | 8.2 done; 8.1 and 8.4 need you; 8.3 and 8.5 follow them |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
-| 11. Documentation site | 🚧 In progress | 11.1 done; 11.2–11.3 in progress; 11.4–11.6 to do |
-| 12. Validation on real market data | ⬜ To do | 12.1–12.2 |
-| 13. Community and citation | ⬜ To do | 13.1–13.4 |
-| 14. 1.0.0 | ⬜ To do | 14.1–14.3 |
+| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
+| 12. Validation on real market data | ✅ Done | 12.1–12.2 |
+| 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
+| 14. 1.0.0 | 🚧 Waiting on you | 14.2 done; 14.1 needs the M2 benchmark; 14.3 needs you |
 
 ---
 
@@ -143,46 +143,55 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 - [x] ✅ **11.1** MkDocs (Material) with an API reference generated from the docstrings.
       Acceptance: `mkdocs build --strict` runs in CI.
-- [ ] 🚧 **In progress** — **11.2** Getting started: installation, quickstart, your first strategy.
-      *Done so far:* `docs/getting-started.md` is written and its snippets run. It is
-      kept out of the built site (`exclude_docs` in `mkdocs.yml`) until the pages it
-      links to exist.
-- [ ] 🚧 **In progress** — **11.3** Concepts: matching-engine semantics, simulator time and latency, the
-      market model, realism and the stylized facts.
-      *Done so far:* `docs/concepts/matching.md` (matching-engine semantics). *Left:*
-      simulator time and latency, the market model, realism and the stylized facts,
-      metrics.
-- [ ] ⬜ **To do** — **11.4** Guides: measuring execution quality, replaying LOBSTER data,
-      reinforcement learning, the native build.
-- [ ] ⬜ **To do** — **11.5** Every Python snippet in the docs runs in CI.
-- [ ] ⬜ **To do** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
+- [x] ✅ **11.2** Getting started: installation, quickstart, your first strategy.
+- [x] ✅ **11.3** Concepts: matching-engine semantics, simulator time and latency, the
+      market model, realism and the stylized facts, metrics.
+- [x] ✅ **11.4** Guides: comparing strategies (measuring execution quality), replaying
+      LOBSTER data, reinforcement learning, performance and the native build.
+- [x] ✅ **11.5** Every Python snippet in the docs runs in CI, and its printed output must
+      match the output shown on the page (`tests/test_docs_snippets.py`).
+- [ ] 🚧 **In progress** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
       package metadata link to them.
+      *Done so far:* the Pages workflow builds the site with `--strict` and publishes it at
+      the root, with the playground at `/playground/`; the README, `pyproject.toml`
+      (`Documentation` URL), the docs nav and the playground link to each other. *Left:*
+      it goes live when 8.1 (enabling Pages) is done.
 
-## Phase 12 — Validation on real market data ⬜
+## Phase 12 — Validation on real market data ✅
 
-- [ ] ⬜ **To do** — **12.1** `examples/real_data_facts.py` downloads a fixed window of public trades
-      (Kraken BTC/USD; fixed dates, so anyone gets the same data) and computes the
-      same statistics as `examples/stylized_facts.py`. Acceptance: runs end to end.
-      Its parsing is unit-tested on a small fixture, so CI never needs the network.
-- [ ] ⬜ **To do** — **12.2** A side-by-side table (simulator vs real market) in the README and docs,
-      with the caveats (crypto vs equities, trade-time vs clock-time).
+- [x] ✅ **12.1** `examples/real_data_facts.py` downloads a fixed window of public trades
+      (Kraken BTC/USD, 2024-06-04 UTC, 26,649 trades) and computes the same statistics
+      as `examples/stylized_facts.py`. Runs end to end in about a minute; its parsing and
+      paging are unit-tested on a fixture, so CI never needs the network.
+- [x] ✅ **12.2** A side-by-side table (simulator vs real market) in the README and docs,
+      with the caveats (crypto vs equities, trade prices vs mids, clock time vs trade
+      time, one day).
 
-## Phase 13 — Community and citation ⬜
+## Phase 13 — Community and citation 🚧 (waiting on you)
 
-- [ ] ⬜ **To do** — **13.1** `CONTRIBUTING.md`: setup, checks, conventions, how to add an agent or
+- [x] ✅ **13.1** `CONTRIBUTING.md`: setup, checks, conventions, how to add an agent or
       a strategy.
-- [ ] ⬜ **To do** — **13.2** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and `SECURITY.md`
+- [x] ✅ **13.2** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and `SECURITY.md`
       (GitHub private vulnerability reporting).
-- [ ] ⬜ **To do** — **13.3** Issue templates (bug report, feature request) and a pull-request
+- [ ] ⬜ **To do (needs you)** — **13.2a** Turn on private vulnerability reporting (Settings →
+      Code security → Private vulnerability reporting), which `SECURITY.md` relies on. It
+      is off.
+- [x] ✅ **13.3** Issue templates (bug report, feature request) and a pull-request
       template.
-- [ ] ⬜ **To do** — **13.4** `CITATION.cff` and a "Citing" section in the README.
+- [x] ✅ **13.4** `CITATION.cff` and a "Citing" section in the README. A test keeps
+      their version in step with the package.
 
-## Phase 14 — 1.0.0 ⬜
+## Phase 14 — 1.0.0 🚧 (waiting on you)
 
-- [ ] ⬜ **To do** — **14.1** Final pass: every number in the README and docs regenerated from the
+- [ ] 🚧 **In progress** — **14.1** Final pass: every number in the README and docs regenerated from the
       code at the release commit.
-- [ ] ⬜ **To do** — **14.2** Version 1.0.0, classifier "Production/Stable", changelog.
-- [ ] ⬜ **To do** — **14.3** Tag `v1.0.0` → PyPI and a GitHub release. Needs 8.4.
+      *Done so far:* `compare_market_makers.py`, `stylized_facts.py` and `rl_market_making.py`
+      rerun at 1.0.0; every table matches to the last digit, and the docs' numbers are
+      checked by `tests/test_docs_snippets.py`. *Left (needs you):* the engine benchmark
+      tables are from an Apple M2; rerun `benchmarks/bench_book.py` there (or replace them,
+      naming the machine).
+- [x] ✅ **14.2** Version 1.0.0, classifier "Production/Stable", changelog.
+- [ ] ⬜ **To do (needs you)** — **14.3** Tag `v1.0.0` → PyPI and a GitHub release. Needs 8.4.
 
 ---
 

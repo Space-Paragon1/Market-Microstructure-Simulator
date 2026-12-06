@@ -9,10 +9,6 @@ copyright: MIT License
 docs_dir: docs
 exclude_docs: |
   demo/
-  # Drafts (roadmap 11.2-11.3): they link to pages not written yet. Move them
-  # into the nav once those pages exist.
-  getting-started.md
-  concepts/
 
 strict: true
 validation:
@@ -105,6 +101,18 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Getting started: getting-started.md
+  - Concepts:
+      - Matching engine: concepts/matching.md
+      - "Simulation: time, events and latency": concepts/simulation.md
+      - The market model: concepts/market.md
+      - Realism and the stylized facts: concepts/realism.md
+      - Metrics: concepts/metrics.md
+  - Guides:
+      - Comparing strategies: guides/execution-quality.md
+      - Replaying LOBSTER data: guides/replay.md
+      - Reinforcement learning: guides/rl.md
+      - Performance and the native build: guides/native-build.md
   - API reference:
       - reference/index.md
       - Order book: reference/book.md
@@ -116,4 +124,5 @@ nav:
       - Historical replay: reference/replay.md
       - Reinforcement learning: reference/rl.md
   - Stability and versioning: stability.md
+  - Playground: https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/
   - Changelog: changelog.md

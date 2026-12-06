@@ -157,8 +157,11 @@ keeps its own [`Portfolio`][microbook.sim.Portfolio] and execution metrics, whic
 - **Concepts** explain how the engine, the clock and the market model work:
   [matching engine](concepts/matching.md), [simulation](concepts/simulation.md),
   [the market model](concepts/market.md), [metrics](concepts/metrics.md).
-- **Guides** walk through larger tasks: comparing strategies fairly,
-  replaying LOBSTER data, reinforcement learning and the native build.
+- **Guides** walk through larger tasks:
+  [comparing strategies](guides/execution-quality.md),
+  [replaying LOBSTER data](guides/replay.md),
+  [reinforcement learning](guides/rl.md) and
+  [performance and the native build](guides/native-build.md).
 - The [API reference](reference/index.md) documents every public name.
-- The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+- The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
   runs the simulator in your browser.

@@ -24,6 +24,9 @@ Python with no runtime dependencies.
   makers including Avellaneda–Stoikov; markouts, slippage vs arrival, spread
   capture, PnL and inventory analytics; deterministic, seed-controlled experiments.
 
+**Documentation: [space-paragon1.github.io/Market-Microstructure-Simulator](https://space-paragon1.github.io/Market-Microstructure-Simulator/)**
+(getting started, concepts, guides and the API reference).
+
 ```bash
 pip install microstructure-sim            # the import name is microbook
 pip install "microstructure-sim[plot]"    # plus matplotlib, for the example figures
@@ -34,13 +37,13 @@ pip install "microstructure-sim[rl]"      # plus gymnasium, for the RL environme
 
 ## Try it in your browser
 
-The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+The [Market Maker Playground](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
 runs the simulator in the page, with no server, using [Pyodide](https://pyodide.org)
 (CPython compiled to WebAssembly). Pick a market maker and a market, add latency or
 informed traders, and see PnL, inventory and markouts; 20,000 steps take about a
 second. The source is in [`docs/demo/`](docs/demo/).
 
-[![Market Maker Playground](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/demo.png)](https://space-paragon1.github.io/Market-Microstructure-Simulator/)
+[![Market Maker Playground](https://raw.githubusercontent.com/Space-Paragon1/Market-Microstructure-Simulator/main/docs/figures/demo.png)](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/)
 
 ## Results
 
@@ -133,6 +136,54 @@ speed. With one child order every 10 / 4 / 2 / 1 steps, Y is 0.0 / 0.14 /
 matters much less. The preset matches the square-root law at its calibrated
 speed, but the law does not emerge at every speed. The tail index (2.7) is also
 slightly below the typical 3.
+
+#### Against real data
+
+The literature values above come from many markets and studies.
+`examples/real_data_facts.py` measures one real market directly, with the same
+code: every public BTC/USD trade on Kraken on 4 June 2024 (UTC), 26,649 trades
+from 15,976 aggressive orders, downloaded from Kraken's public API (the date is
+fixed, so anyone gets the same data):
+
+<!-- --8<-- [start:real-data] -->
+| Statistic | Simulator (`.realistic()`) | Kraken BTC/USD, 2024-06-04 |
+|---|---:|---:|
+| Tail index (Hill, 10 s returns) | 2.74 | 3.04 |
+| Excess kurtosis at 10 s / 100 s / 1,000 s | 40.1 / 4.0 / 1.6 | 28.0 / 6.7 / 0.9 |
+| Return autocorrelation, lag 1 (100 s returns) | −0.01 | 0.05 |
+| Return autocorrelation, lag 1 (10 s returns) | −0.08 | 0.11 |
+| \|Return\| autocorrelation at 10 s / 100 s / 1,000 s | 0.32 / 0.10 / 0.03 | 0.14 / 0.10 / 0.08 |
+| Order-sign autocorrelation, lag 1 / 10 / 100 / 1,000 | 0.39 / 0.31 / 0.05 / 0.02 | 0.28 / 0.17 / 0.03 / 0.02 |
+| Order-sign decay, fitted exponent | 0.53 | 0.46 |
+
+The simulator column averages 8 seeds of 200,000 steps, a step read as one
+second; the Kraken column is one day. They agree on every fact: fat tails that
+thin out with the horizon, little linear autocorrelation, volatility
+clustering, and order signs with long memory decaying at about lag^−0.5. The
+magnitudes differ, and some differences are in the data rather than the model:
+
+- **Crypto, not equities.** The preset is calibrated to equity-like statistics.
+  Bitcoin trades around the clock, with no open or close, and one exchange sees
+  only part of the market's flow.
+- **Trade prices, not mids.** The public data has trades but no quotes, so the
+  real price path is the last trade price. On a day with one aggressive order
+  every five seconds, many 10-second intervals have no trade and the price is
+  stale; stale prices give the positive lag-1 autocorrelation of 10-second
+  returns (0.11). The simulator's mid moves with every quote and shows the usual
+  small negative value from bid-ask bounce.
+- **Clock time vs trade time.** Both columns sample on a clock in seconds, but
+  the simulator's activity is the same at every hour, while real activity follows
+  the time of day: it is busiest when the US and European markets are open. That
+  daily pattern alone keeps the autocorrelation of |returns| positive at long
+  lags, which is part of why it is higher in the real data at 1,000 s (0.08
+  against 0.03).
+- **One day is one sample.** The Kraken numbers carry the noise of a single
+  day; the fitted exponent and the long-lag autocorrelations move from day to
+  day. Run another day with `--start`.
+<!-- --8<-- [end:real-data] -->
+
+Price impact is not compared: it needs metaorders, and public trade data does
+not say which trades belong to one.
 
 ---
 
@@ -420,10 +471,10 @@ src/microbook/
     ├── execution_metrics.py, analytics.py, metrics.py
     └── orderflow.py      # open-loop Poisson flow (controlled tests)
 examples/                 # quickstart, static_flow, compare_market_makers, stylized_facts,
-                          # replay_lobster, rl_market_making
+                          # real_data_facts, replay_lobster, rl_market_making
 benchmarks/               # bench_book, bench_sim, profile_book
 docs/demo/                # browser demo: index.html, worker.js (Pyodide), demo.py
-tests/                    # 187 tests incl. model-based, property-based and API snapshot
+tests/                    # model-based, property-based, API-snapshot and docs-snippet tests
 ```
 
 ## Development
@@ -490,6 +541,31 @@ release, with a changelog note.
   (hundreds of thousands of messages per second), not a production matching engine.
 
 What is planned, and what is deliberately out of scope, is in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+Bug reports, questions and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+covers setup, the checks a change must pass, and how to add a strategy or an agent.
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); security
+problems are reported privately, as [SECURITY.md](SECURITY.md) describes.
+
+## Citing
+
+If you use microbook in your research, please cite it. GitHub's "Cite this
+repository" button reads [CITATION.cff](CITATION.cff), or use:
+
+```bibtex
+@software{umeasalugo_microbook,
+  author  = {Umeasalugo, Alex Chidera},
+  title   = {microbook: a price-time priority matching engine and event-driven market microstructure simulator},
+  url     = {https://github.com/Space-Paragon1/Market-Microstructure-Simulator},
+  version = {1.0.0},
+  license = {MIT}
+}
+```
+
+Cite the version you used, so others can reproduce your numbers: seeded results
+are identical within a version.
 
 ## License
 
