@@ -34,13 +34,13 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | Phase | Status | Items |
 |---|---|---|
 | 1–7. Engine, simulator, strategies, realism, research tools, performance, tooling | ✅ Done | all |
-| 8. Ship 0.4 | 🚧 Waiting on you | 8.2 done; 8.1 and 8.4 need you; 8.3 and 8.5 follow them |
+| 8. Ship 0.4 | 🚧 Waiting on you | 8.2, 8.4, 8.5 done; 8.1 needs you; 8.3 follows it |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
 | 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
 | 12. Validation on real market data | ✅ Done | 12.1–12.2 |
 | 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
-| 14. 1.0.0 | 🚧 Waiting on you | 14.1–14.2 done; 14.3 needs you |
+| 14. 1.0.0 | ✅ Done | 14.1–14.3 |
 
 ---
 
@@ -110,11 +110,9 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       job, which has never run there.
 - [ ] ⬜ **To do** — **8.3** The playground is live at the Pages URL and runs a simulation. Waits
       for 8.1; the workflow already builds and smoke-tests the site.
-- [ ] ⬜ **To do (needs you)** — **8.4** Add a pending trusted publisher on pypi.org (project
-      `microstructure-sim`, owner `Space-Paragon1`, repository
-      `Market-Microstructure-Simulator`, workflow `release.yml`, environment `pypi`).
-- [ ] ⬜ **To do** — **8.5** Tag `v0.4.0` → published on PyPI with a GitHub release. Waits for 8.4;
-      if 8.4 is still open at Phase 14, this item is dropped and 1.0.0 is the first
+- [x] ✅ **8.4** Trusted publisher on pypi.org (project `microstructure-sim`, workflow
+      `release.yml`, environment `pypi`).
+- [x] ✅ **8.5** Dropped as planned: 8.4 was still open at Phase 14, so 1.0.0 is the first
       PyPI release.
 
 ## Phase 9 — Engineering hardening ✅
@@ -181,13 +179,14 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 - [x] ✅ **13.4** `CITATION.cff` and a "Citing" section in the README. A test keeps
       their version in step with the package.
 
-## Phase 14 — 1.0.0 🚧 (waiting on you)
+## Phase 14 — 1.0.0 ✅
 
 - [x] ✅ **14.1** Final pass: every number in the README and docs regenerated from the
       code at the release commit. The experiments reproduce every table exactly; the
       engine benchmarks were rerun at 1.0 on the Apple M2.
 - [x] ✅ **14.2** Version 1.0.0, classifier "Production/Stable", changelog.
-- [ ] ⬜ **To do (needs you)** — **14.3** Tag `v1.0.0` → PyPI and a GitHub release. Needs 8.4.
+- [x] ✅ **14.3** Tagged `v1.0.0`: [on PyPI](https://pypi.org/project/microstructure-sim/1.0.0/) and
+      [a GitHub release](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/releases/tag/v1.0.0).
 
 ---
 
