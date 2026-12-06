@@ -34,13 +34,13 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | Phase | Status | Items |
 |---|---|---|
 | 1–7. Engine, simulator, strategies, realism, research tools, performance, tooling | ✅ Done | all |
-| 8. Ship 0.4 | 🚧 Waiting on you | 8.2 done; 8.1 and 8.4 need you; 8.3 and 8.5 follow them |
+| 8. Ship 0.4 | ✅ Done | 8.1–8.5 (8.5 dropped as planned) |
 | 9. Engineering hardening | ✅ Done | 9.1–9.4 |
 | 10. Public API and stability | ✅ Done | 10.1–10.3 |
-| 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
+| 11. Documentation site | ✅ Done | 11.1–11.6 |
 | 12. Validation on real market data | ✅ Done | 12.1–12.2 |
-| 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
-| 14. 1.0.0 | 🚧 Waiting on you | 14.2 done; 14.1 needs the M2 benchmark; 14.3 needs you |
+| 13. Community and citation | ✅ Done | 13.1–13.4 |
+| 14. 1.0.0 | ✅ Done | 14.1–14.3 |
 
 ---
 
@@ -102,19 +102,15 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ---
 
-## Phase 8 — Ship 0.4 🚧 (waiting on you)
+## Phase 8 — Ship 0.4 ✅
 
-- [ ] ⬜ **To do (needs you)** — **8.1** Enable GitHub Pages (Settings → Pages → Source: GitHub
-      Actions). Enabling it through the API was blocked by a permission check.
+- [x] ✅ **8.1** GitHub Pages enabled (Source: GitHub Actions).
 - [x] ✅ **8.2** Push `main`; every CI job passes on GitHub, including the native-build
       job, which has never run there.
-- [ ] ⬜ **To do** — **8.3** The playground is live at the Pages URL and runs a simulation. Waits
-      for 8.1; the workflow already builds and smoke-tests the site.
-- [ ] ⬜ **To do (needs you)** — **8.4** Add a pending trusted publisher on pypi.org (project
-      `microstructure-sim`, owner `Space-Paragon1`, repository
-      `Market-Microstructure-Simulator`, workflow `release.yml`, environment `pypi`).
-- [ ] ⬜ **To do** — **8.5** Tag `v0.4.0` → published on PyPI with a GitHub release. Waits for 8.4;
-      if 8.4 is still open at Phase 14, this item is dropped and 1.0.0 is the first
+- [x] ✅ **8.3** The playground is live at [`/playground/`](https://space-paragon1.github.io/Market-Microstructure-Simulator/playground/).
+- [x] ✅ **8.4** Trusted publisher on pypi.org (project `microstructure-sim`, workflow
+      `release.yml`, environment `pypi`).
+- [x] ✅ **8.5** Dropped as planned: 8.4 was still open at Phase 14, so 1.0.0 is the first
       PyPI release.
 
 ## Phase 9 — Engineering hardening ✅
@@ -139,7 +135,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       definition of the public API; deprecations warn for one minor release
       before removal.
 
-## Phase 11 — Documentation site 🚧
+## Phase 11 — Documentation site ✅
 
 - [x] ✅ **11.1** MkDocs (Material) with an API reference generated from the docstrings.
       Acceptance: `mkdocs build --strict` runs in CI.
@@ -150,12 +146,8 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       LOBSTER data, reinforcement learning, performance and the native build.
 - [x] ✅ **11.5** Every Python snippet in the docs runs in CI, and its printed output must
       match the output shown on the page (`tests/test_docs_snippets.py`).
-- [ ] 🚧 **In progress** — **11.6** Docs served at the Pages root, playground at `/playground/`; README and
+- [x] ✅ **11.6** Docs served at [the Pages root](https://space-paragon1.github.io/Market-Microstructure-Simulator/), playground at `/playground/`; README and
       package metadata link to them.
-      *Done so far:* the Pages workflow builds the site with `--strict` and publishes it at
-      the root, with the playground at `/playground/`; the README, `pyproject.toml`
-      (`Documentation` URL), the docs nav and the playground link to each other. *Left:*
-      it goes live when 8.1 (enabling Pages) is done.
 
 ## Phase 12 — Validation on real market data ✅
 
@@ -167,31 +159,26 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
       with the caveats (crypto vs equities, trade prices vs mids, clock time vs trade
       time, one day).
 
-## Phase 13 — Community and citation 🚧 (waiting on you)
+## Phase 13 — Community and citation ✅
 
 - [x] ✅ **13.1** `CONTRIBUTING.md`: setup, checks, conventions, how to add an agent or
       a strategy.
 - [x] ✅ **13.2** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and `SECURITY.md`
       (GitHub private vulnerability reporting).
-- [ ] ⬜ **To do (needs you)** — **13.2a** Turn on private vulnerability reporting (Settings →
-      Code security → Private vulnerability reporting), which `SECURITY.md` relies on. It
-      is off.
+- [x] ✅ **13.2a** Private vulnerability reporting is on, as `SECURITY.md` describes.
 - [x] ✅ **13.3** Issue templates (bug report, feature request) and a pull-request
       template.
 - [x] ✅ **13.4** `CITATION.cff` and a "Citing" section in the README. A test keeps
       their version in step with the package.
 
-## Phase 14 — 1.0.0 🚧 (waiting on you)
+## Phase 14 — 1.0.0 ✅
 
-- [ ] 🚧 **In progress** — **14.1** Final pass: every number in the README and docs regenerated from the
-      code at the release commit.
-      *Done so far:* `compare_market_makers.py`, `stylized_facts.py` and `rl_market_making.py`
-      rerun at 1.0.0; every table matches to the last digit, and the docs' numbers are
-      checked by `tests/test_docs_snippets.py`. *Left (needs you):* the engine benchmark
-      tables are from an Apple M2; rerun `benchmarks/bench_book.py` there (or replace them,
-      naming the machine).
+- [x] ✅ **14.1** Final pass: every number in the README and docs regenerated from the
+      code at the release commit. The experiments reproduce every table exactly; the
+      engine benchmarks were rerun at 1.0 on the Apple M2.
 - [x] ✅ **14.2** Version 1.0.0, classifier "Production/Stable", changelog.
-- [ ] ⬜ **To do (needs you)** — **14.3** Tag `v1.0.0` → PyPI and a GitHub release. Needs 8.4.
+- [x] ✅ **14.3** Tagged `v1.0.0`: [on PyPI](https://pypi.org/project/microstructure-sim/1.0.0/) and
+      [a GitHub release](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/releases/tag/v1.0.0).
 
 ---
 
