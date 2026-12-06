@@ -40,7 +40,7 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 | 11. Documentation site | 🚧 In progress | 11.1–11.5 done; 11.6 waits on 8.1 |
 | 12. Validation on real market data | ✅ Done | 12.1–12.2 |
 | 13. Community and citation | 🚧 Waiting on you | 13.1–13.4 done; 13.2a needs you |
-| 14. 1.0.0 | 🚧 Waiting on you | 14.2 done; 14.1 needs the M2 benchmark; 14.3 needs you |
+| 14. 1.0.0 | 🚧 Waiting on you | 14.1–14.2 done; 14.3 needs you |
 
 ---
 
@@ -183,13 +183,9 @@ The plan for this project from start to finish. The finish line is **1.0.0**:
 
 ## Phase 14 — 1.0.0 🚧 (waiting on you)
 
-- [ ] 🚧 **In progress** — **14.1** Final pass: every number in the README and docs regenerated from the
-      code at the release commit.
-      *Done so far:* `compare_market_makers.py`, `stylized_facts.py` and `rl_market_making.py`
-      rerun at 1.0.0; every table matches to the last digit, and the docs' numbers are
-      checked by `tests/test_docs_snippets.py`. *Left (needs you):* the engine benchmark
-      tables are from an Apple M2; rerun `benchmarks/bench_book.py` there (or replace them,
-      naming the machine).
+- [x] ✅ **14.1** Final pass: every number in the README and docs regenerated from the
+      code at the release commit. The experiments reproduce every table exactly; the
+      engine benchmarks were rerun at 1.0 on the Apple M2.
 - [x] ✅ **14.2** Version 1.0.0, classifier "Production/Stable", changelog.
 - [ ] ⬜ **To do (needs you)** — **14.3** Tag `v1.0.0` → PyPI and a GitHub release. Needs 8.4.
 

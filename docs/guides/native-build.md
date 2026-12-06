@@ -10,10 +10,10 @@ optional compiled build of the matching engine.
 limit orders, 35% cancels and 10% aggressive orders, roughly the mix of real
 order traffic, where most messages never trade. On an Apple M2 with CPython 3.12:
 
-| | v0.1 | v0.2 and later |
+| | v0.1 | 1.0 |
 |---|---:|---:|
-| Throughput | 139k msg/s | **484k msg/s** |
-| Cancel p50 / p99 | 13.8 µs / 44.4 µs | **0.50 µs / 1.08 µs** |
+| Throughput | 139k msg/s | **491k msg/s** |
+| Cancel p50 / p99 | 13.8 µs / 44.4 µs | **0.50 µs / 1.00 µs** |
 | Aggressive p50 | 2.00 µs | 1.96 µs |
 | Passive add p50 | 0.54 µs | 0.88 µs |
 
@@ -73,14 +73,14 @@ of seeded runs. Results are identical with or without it.
 One visible difference: mypyc drops class docstrings, so `help(LimitOrderBook)`
 is empty in a compiled install. This site has them.
 
-Best of 7 runs of the engine benchmark:
+Best of 3 runs of the engine benchmark, both at 1.0 on the same Apple M2:
 
 | | pure Python | compiled |
 |---|---:|---:|
-| Throughput | 521k msg/s | **597k msg/s** |
-| Passive add p50 | 0.83 µs | **0.58 µs** |
-| Aggressive p50 | 1.88 µs | **1.46 µs** |
-| Cancel p50 | 0.38 µs | **0.33 µs** |
+| Throughput | 491k msg/s | **591k msg/s** |
+| Passive add p50 | 0.88 µs | **0.58 µs** |
+| Aggressive p50 | 1.96 µs | **1.46 µs** |
+| Cancel p50 | 0.50 µs | **0.38 µs** |
 
 The whole simulator gains only 10–20%, because the agents and strategies stay
 interpreted: they are meant to be subclassed. That gain is too small to justify
