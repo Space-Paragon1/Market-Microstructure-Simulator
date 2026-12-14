@@ -1,6 +1,7 @@
 # Market Microstructure Simulator
 
 [![CI](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/Space-Paragon1/Market-Microstructure-Simulator/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/microstructure-sim)](https://pypi.org/project/microstructure-sim/)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)
 ![Typed](https://img.shields.io/badge/mypy-strict-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
